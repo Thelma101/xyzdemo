@@ -2,6 +2,13 @@ import { Link, useParams } from 'react-router-dom'
 import { trips } from '../data'
 import { ArrowLeft } from 'lucide-react'
 
+const statusLabel: Record<string, string> = {
+  held: 'payment paused',
+  in_transit: 'on the road',
+  delivered: 'delivered',
+  loading: 'loading',
+}
+
 export default function TripDetail() {
   const { id } = useParams()
   const trip = trips.find((t) => t.id === id) ?? trips[0]
@@ -11,57 +18,57 @@ export default function TripDetail() {
   return (
     <main className="page">
       <Link to="/dashboard" className="tag" style={{ marginBottom: '0.75rem', display: 'inline-flex' }}>
-        <ArrowLeft size={14} /> Back to command center
+        <ArrowLeft size={14} /> Back to today
       </Link>
 
       <div className="section-head">
         <div>
           <h2>
-            {trip.id} · {trip.product}
+            {trip.product} · {trip.vehicle}
           </h2>
           <p className="panel-sub">
-            {trip.vehicle} ({trip.fleet}) · {trip.driver} · {trip.origin} → {trip.destination}
+            {trip.driver} ({trip.fleet}) · {trip.origin} → {trip.destination}
           </p>
         </div>
-        <span className={`badge ${trip.status}`}>{trip.status.replace('_', ' ')}</span>
+        <span className={`badge ${trip.status}`}>{statusLabel[trip.status]}</span>
       </div>
 
-      <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+      <div className="kpi-grid">
         <div className="kpi">
-          <div className="label">Dispatch net</div>
-          <div className="value mono" style={{ fontSize: '1.6rem' }}>
-            {(trip.netKg / 1000).toFixed(2)} t
+          <div className="label">{trip.qtyLabel}</div>
+          <div className="value mono" style={{ fontSize: '1.55rem' }}>
+            {trip.qtyValue}
           </div>
-          <div className="hint">Weighbridge capture</div>
+          <div className="hint">{trip.measureHow}</div>
         </div>
         <div className="kpi">
-          <div className="label">Seal</div>
-          <div className="value mono" style={{ fontSize: '1.6rem' }}>
+          <div className="label">Seal number</div>
+          <div className="value mono" style={{ fontSize: '1.55rem' }}>
             {trip.sealNo}
           </div>
-          <div className="hint">Logged at load</div>
+          <div className="hint">Must match at delivery</div>
         </div>
         <div className="kpi">
-          <div className="label">Progress</div>
-          <div className="value mono" style={{ fontSize: '1.6rem' }}>
+          <div className="label">Journey</div>
+          <div className="value mono" style={{ fontSize: '1.55rem' }}>
             {trip.progress}%
           </div>
-          <div className="hint">Route completion</div>
+          <div className="hint">How far along the route</div>
         </div>
         <div className="kpi">
-          <div className="label">Variance</div>
-          <div className="value mono" style={{ fontSize: '1.6rem' }}>
-            {trip.varianceKg != null ? `${trip.varianceKg > 0 ? '+' : ''}${trip.varianceKg} kg` : '—'}
+          <div className="label">Result</div>
+          <div className="value mono" style={{ fontSize: '1.35rem' }}>
+            {trip.mismatch ?? (trip.status === 'held' ? 'Under review' : '—')}
           </div>
-          <div className="hint">{trip.status === 'held' ? 'Hold before close' : 'Vs tolerance'}</div>
+          <div className="hint">{trip.status === 'held' ? 'Do not pay yet' : 'Vs allowed gap'}</div>
         </div>
       </div>
 
       <div className="split">
         <section className="panel">
           <div className="panel-pad">
-            <h3 className="panel-title">Live trail</h3>
-            <p className="panel-sub">Amber path = actual · blue band = approved corridor</p>
+            <h3 className="panel-title">Where the truck went</h3>
+            <p className="panel-sub">Gold line = actual path · blue band = roads we allow</p>
           </div>
           <div className="map-wrap">
             <div className="map-grid" />
@@ -90,16 +97,16 @@ export default function TripDetail() {
                 color: 'var(--muted)',
               }}
             >
-              <span>Origin · {trip.origin}</span>
+              <span>Start · {trip.origin}</span>
               <span>{trip.destination}</span>
             </div>
           </div>
         </section>
 
         <section className="panel panel-pad">
-          <h3 className="panel-title">Chain of custody</h3>
+          <h3 className="panel-title">What happened, step by step</h3>
           <p className="panel-sub" style={{ marginBottom: '0.5rem' }}>
-            Append-only events — nothing quiet gets rewritten
+            Every step is saved. Nobody can quietly edit the past.
           </p>
           <ul className="timeline">
             {trip.events.map((e) => (
@@ -125,10 +132,9 @@ export default function TripDetail() {
                 background: 'rgba(232,93,76,0.1)',
               }}
             >
-              <strong>Settlement held</strong>
+              <strong>Payment paused</strong>
               <p className="panel-sub" style={{ marginTop: 4 }}>
-                Critical seal alert must be resolved before this trip can be paid or closed. That is how
-                revenue stays protected.
+                The seal was opened on the road. Fix the case first — then you can close the trip and pay.
               </p>
             </div>
           )}

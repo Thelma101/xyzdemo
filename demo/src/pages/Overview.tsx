@@ -1,28 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ShieldCheck, Scale, Radio, Smartphone } from 'lucide-react'
-
-const pillars = [
-  {
-    icon: Scale,
-    title: 'Weigh & seal at origin',
-    text: 'Every truck leaves with a bridge ticket and numbered seal. That number is your baseline.',
-  },
-  {
-    icon: Radio,
-    title: 'Track mixed fleets',
-    text: 'Owned and contractor trucks on one map. Dark GPS or off-route stops raise alerts in minutes.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Proof of delivery',
-    text: 'Receiver OTP + photo + location — even when the customer has no weighbridge.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Catch port theft early',
-    text: 'Fence controls, exit searches, and daily oil stock balance so product isn’t skimmed before it’s counted.',
-  },
-]
+import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react'
+import { measureGuide } from '../data'
 
 export default function Overview() {
   return (
@@ -30,91 +8,121 @@ export default function Overview() {
       <section className="hero-panel">
         <div>
           <p className="tag" style={{ marginBottom: '0.85rem' }}>
-            <span className="live-dot" /> Operations · Loss prevention · Revenue protection
+            <span className="live-dot" /> For the owner — plain English
           </p>
           <h2 className="display">
-            See every load. <em>Stop the leak.</em>
+            Know what left. <em>Know if it arrived.</em>
           </h2>
           <p className="lede">
-            XYZ produces oil and building materials. This demo shows how Trip Control gives the owner a clear
-            chain of custody — from the weighbridge and port gate to the destination — so fraud shows up the
-            same day, not at month-end.
+            XYZ moves oil and building materials. This system records every load, watches the truck on the
+            road, and alerts you the same day if something looks wrong — even without a weighbridge.
           </p>
           <div className="cta-row">
             <Link className="btn btn-primary" to="/dashboard">
-              Open command center <ArrowRight size={16} />
+              See today’s problems <ArrowRight size={16} />
             </Link>
             <Link className="btn btn-ghost" to="/trips/TRP-2408">
-              Inspect a held tanker
+              Show me one bad trip
             </Link>
           </div>
         </div>
 
         <aside className="panel panel-pad">
-          <p className="panel-title">What the owner should expect</p>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            One system. Four signals that must agree.
-          </p>
-          <ol style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.7 }}>
+          <p className="panel-title">Four things that must agree</p>
+          <ol style={{ margin: '0.75rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.75 }}>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Weight</strong> captured at load
+              <strong style={{ color: 'var(--text)' }}>How much left</strong> — meter, bag count, or loader buckets
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Seal</strong> intact until delivery
+              <strong style={{ color: 'var(--text)' }}>Seal</strong> — still locked until delivery
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>GPS</strong> on the approved route
+              <strong style={{ color: 'var(--text)' }}>Tracker</strong> — truck stayed on the right road
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>POD</strong> confirmed by the receiver
+              <strong style={{ color: 'var(--text)' }}>Customer OK</strong> — they confirm on their phone
             </li>
           </ol>
           <p className="panel-sub" style={{ marginTop: '1rem' }}>
-            If any signal breaks, the trip is flagged — and settlement can wait.
+            If one breaks → you see an alert → you can pause payment.
           </p>
         </aside>
       </section>
 
-      <div className="port-grid" style={{ marginBottom: '1.25rem' }}>
-        {pillars.map(({ icon: Icon, title, text }) => (
-          <article key={title} className="panel panel-pad">
-            <Icon size={20} color="#e8a317" style={{ marginBottom: '0.65rem' }} />
-            <h3 className="panel-title">{title}</h3>
-            <p className="panel-sub">{text}</p>
-          </article>
-        ))}
+      <div className="split" style={{ marginBottom: '1.25rem' }}>
+        <article className="panel panel-pad">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <XCircle size={18} color="#e85d4c" />
+            <h3 className="panel-title" style={{ margin: 0 }}>
+              Without this
+            </h3>
+          </div>
+          <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.7 }}>
+            <li>Oil “disappears” and you only notice at month-end</li>
+            <li>Bags get thrown over the fence</li>
+            <li>Drivers and clerks blame each other</li>
+            <li>You still pay the transporter</li>
+          </ul>
+        </article>
+        <article className="panel panel-pad">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <CheckCircle2 size={18} color="#3ecf8e" />
+            <h3 className="panel-title" style={{ margin: 0 }}>
+              With this
+            </h3>
+          </div>
+          <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.7 }}>
+            <li>Alert in minutes when a seal opens or GPS dies</li>
+            <li>Daily tank check catches skimmed oil</li>
+            <li>One trip record with photos and names</li>
+            <li>Pay only when the trip is clean</li>
+          </ul>
+        </article>
       </div>
 
-      <section className="panel panel-pad">
-        <div className="section-head">
-          <div>
-            <h2>Demo walkthrough</h2>
-            <p className="panel-sub">Use these screens with the client — about 5 minutes.</p>
-          </div>
+      <section className="panel" style={{ marginBottom: '1.25rem' }}>
+        <div className="panel-pad">
+          <h3 className="panel-title">No weighbridge? Here’s how we still count</h3>
+          <p className="panel-sub">Quantity is still recorded — just with tools that fit your site.</p>
         </div>
-        <div className="split">
-          <div>
-            <p className="muted" style={{ marginTop: 0, lineHeight: 1.6 }}>
-              1. <Link to="/dashboard">Command center</Link> — live KPIs, alerts, stock variance.
-              <br />
-              2. <Link to="/trips/TRP-2408">Live trip</Link> — tanker held for a broken seal off-route.
-              <br />
-              3. <Link to="/port">Port &amp; theft</Link> — fence dumps and oil under-declaration.
-              <br />
-              4. <Link to="/field">Field app</Link> — what loaders and drivers actually tap.
-            </p>
-          </div>
-          <div className="panel-pad" style={{ background: 'rgba(0,0,0,0.2)', borderRadius: 12 }}>
-            <p className="panel-title">Build vs buy (reminder)</p>
-            <p className="panel-sub">
-              We build the fraud brain. We rent GPS, maps, SMS, and scale feeds. Full detail is in{' '}
-              <code style={{ color: '#f6d48a' }}>docs/VENDOR_SHORTLIST_AND_BUILD_VS_BUY.md</code>.
-            </p>
-          </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>How we count it</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {measureGuide.map((m) => (
+                <tr key={m.product}>
+                  <td>{m.product}</td>
+                  <td>{m.method}</td>
+                  <td className="muted">{m.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <p className="footer-note">Interactive prototype · sample data · not connected to live devices yet</p>
+      <section className="panel panel-pad">
+        <h3 className="panel-title">3-minute client walkthrough</h3>
+        <p className="muted" style={{ margin: '0.5rem 0 0', lineHeight: 1.7 }}>
+          1. This page — the idea.
+          <br />
+          2. <Link to="/dashboard">Today</Link> — what needs your attention.
+          <br />
+          3. <Link to="/trips/TRP-2408">Problem trip</Link> — seal opened; payment paused.
+          <br />
+          4. <Link to="/port">Port theft</Link> — fence + oil skim.
+          <br />
+          5. <Link to="/field">Phone app</Link> — what staff tap (optional).
+        </p>
+      </section>
+
+      <p className="footer-note">Sample story for XYZ · not live devices yet</p>
     </main>
   )
 }

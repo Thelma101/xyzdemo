@@ -8,6 +8,7 @@ export interface Alert {
   detail: string
   tripId: string
   ago: string
+  plain: string
 }
 
 export interface TripEvent {
@@ -28,9 +29,11 @@ export interface Trip {
   origin: string
   destination: string
   status: TripStatus
-  netKg: number
+  qtyLabel: string
+  qtyValue: string
+  measureHow: string
   sealNo: string
-  varianceKg?: number
+  mismatch?: string
   progress: number
   events: TripEvent[]
   trail: { x: number; y: number }[]
@@ -50,32 +53,36 @@ export const alerts: Alert[] = [
   {
     id: 'A-1042',
     severity: 'critical',
-    title: 'Seal broken off-route',
-    detail: 'Tanker XYZ-T-18 · seal #SL-88421 opened 14 km from approved corridor',
+    title: 'Seal opened on the road',
+    plain: 'Someone opened this tanker before it reached the customer.',
+    detail: 'Tanker XYZ-T-18 · seal SL-88421 opened away from the approved road',
     tripId: 'TRP-2408',
     ago: '6 min ago',
   },
   {
     id: 'A-1041',
     severity: 'high',
-    title: 'Oil stock gap — Shift A',
-    detail: 'Book vs tank dip: −1,840 L (over 0.8% tolerance)',
+    title: 'Oil in the tank does not match the books',
+    plain: 'About 1,840 litres of LPFO is missing from today’s tank check.',
+    detail: 'Tank dip vs records: −1,840 L (over the allowed gap)',
     tripId: 'STOCK-OIL',
     ago: '22 min ago',
   },
   {
     id: 'A-1039',
     severity: 'high',
-    title: 'GPS dark',
-    detail: 'Contractor truck ABC-492 · no ping for 47 minutes',
+    title: 'Truck tracker went silent',
+    plain: 'We cannot see where contractor truck ABC-492 is right now.',
+    detail: 'No GPS signal for 47 minutes',
     tripId: 'TRP-2405',
     ago: '41 min ago',
   },
   {
     id: 'A-1037',
     severity: 'medium',
-    title: 'Long unauthorized stop',
-    detail: 'Flatbed XYZ-F-07 idle 38 min near perimeter road',
+    title: 'Long stop in a strange place',
+    plain: 'Truck sat still for 38 minutes near the fence road — worth checking.',
+    detail: 'XYZ-F-07 idle 38 min near perimeter road',
     tripId: 'TRP-2403',
     ago: '1 hr ago',
   },
@@ -92,9 +99,10 @@ export const trips: Trip[] = [
     origin: 'Port tank farm',
     destination: 'Ikeja Depot B',
     status: 'held',
-    netKg: 28400,
+    qtyLabel: 'Loaded quantity',
+    qtyValue: '28,400 L',
+    measureHow: 'Flow meter + tank compartment marks',
     sealNo: 'SL-88421',
-    varianceKg: undefined,
     progress: 62,
     trail: [
       { x: 12, y: 78 },
@@ -105,11 +113,11 @@ export const trips: Trip[] = [
       { x: 64, y: 36 },
     ],
     events: [
-      { id: 'e1', at: '06:12', label: 'Weigh dispatch', detail: 'Net 28,400 kg · ticket WB-5521 · bridge capture', kind: 'ok' },
-      { id: 'e2', at: '06:18', label: 'Seal applied', detail: 'SL-88421 · dual sign-off · photo stored', kind: 'ok' },
-      { id: 'e3', at: '06:24', label: 'Gate exit', detail: 'Port west gate · officer Uche', kind: 'ok' },
-      { id: 'e4', at: '07:51', label: 'Route deviation', detail: 'Left approved corridor near Mile 12 spur', kind: 'warn' },
-      { id: 'e5', at: '08:04', label: 'Seal broken', detail: 'Tamper alert · 6.4°N, 3.3°E · CRITICAL hold', kind: 'bad' },
+      { id: 'e1', at: '06:12', label: 'Quantity recorded', detail: '28,400 L from flow meter · photo of compartment marks', kind: 'ok' },
+      { id: 'e2', at: '06:18', label: 'Seal locked', detail: 'SL-88421 · two people signed · photo saved', kind: 'ok' },
+      { id: 'e3', at: '06:24', label: 'Left the gate', detail: 'Port west gate · officer Uche', kind: 'ok' },
+      { id: 'e4', at: '07:51', label: 'Left the approved road', detail: 'Truck went off the normal route', kind: 'warn' },
+      { id: 'e5', at: '08:04', label: 'Seal opened', detail: 'Alert raised · payment paused until reviewed', kind: 'bad' },
     ],
   },
   {
@@ -122,7 +130,9 @@ export const trips: Trip[] = [
     origin: 'Plant warehouse 2',
     destination: 'Abeokuta Site 4',
     status: 'in_transit',
-    netKg: 31200,
+    qtyLabel: 'Loaded quantity',
+    qtyValue: '620 bags',
+    measureHow: 'Bag count + load photos',
     sealNo: 'SL-88419',
     progress: 44,
     trail: [
@@ -132,10 +142,10 @@ export const trips: Trip[] = [
       { x: 52, y: 58 },
     ],
     events: [
-      { id: 'e1', at: '07:02', label: 'Weigh dispatch', detail: 'Net 31,200 kg · ticket WB-5518', kind: 'ok' },
-      { id: 'e2', at: '07:09', label: 'Seal applied', detail: 'SL-88419 · curtain + rear', kind: 'ok' },
-      { id: 'e3', at: '07:15', label: 'Gate exit', detail: 'Plant north gate', kind: 'ok' },
-      { id: 'e4', at: '08:20', label: 'In transit', detail: 'On corridor · ETA 10:05', kind: 'info' },
+      { id: 'e1', at: '07:02', label: 'Quantity recorded', detail: '620 bags counted · photos of load', kind: 'ok' },
+      { id: 'e2', at: '07:09', label: 'Seal locked', detail: 'SL-88419 on curtain + rear', kind: 'ok' },
+      { id: 'e3', at: '07:15', label: 'Left the gate', detail: 'Plant north gate', kind: 'ok' },
+      { id: 'e4', at: '08:20', label: 'On the road', detail: 'On approved route · due ~10:05', kind: 'info' },
     ],
   },
   {
@@ -148,9 +158,11 @@ export const trips: Trip[] = [
     origin: 'Quay stockpile',
     destination: 'Lekki Batch Plant',
     status: 'delivered',
-    netKg: 29850,
+    qtyLabel: 'Loaded quantity',
+    qtyValue: '18 buckets',
+    measureHow: 'Loader bucket count (calibrated)',
     sealNo: 'SL-88411',
-    varianceKg: 120,
+    mismatch: 'Within allowed gap',
     progress: 100,
     trail: [
       { x: 10, y: 75 },
@@ -160,10 +172,10 @@ export const trips: Trip[] = [
       { x: 88, y: 38 },
     ],
     events: [
-      { id: 'e1', at: '05:40', label: 'Weigh dispatch', detail: 'Net 29,850 kg', kind: 'ok' },
-      { id: 'e2', at: '05:48', label: 'Seal applied', detail: 'SL-88411', kind: 'ok' },
-      { id: 'e3', at: '07:55', label: 'POD confirmed', detail: 'OTP verified · geo inside customer fence · photo ×3', kind: 'ok' },
-      { id: 'e4', at: '08:01', label: 'Trip closed', detail: 'Variance +120 kg within tolerance', kind: 'ok' },
+      { id: 'e1', at: '05:40', label: 'Quantity recorded', detail: '18 loader buckets · photo at load', kind: 'ok' },
+      { id: 'e2', at: '05:48', label: 'Seal locked', detail: 'SL-88411', kind: 'ok' },
+      { id: 'e3', at: '07:55', label: 'Customer confirmed receipt', detail: 'Code sent to phone · photo at site · location matched', kind: 'ok' },
+      { id: 'e4', at: '08:01', label: 'Trip closed', detail: 'No problem found · transporter can be paid', kind: 'ok' },
     ],
   },
   {
@@ -176,7 +188,9 @@ export const trips: Trip[] = [
     origin: 'Port tank farm',
     destination: 'Onitsha Hub',
     status: 'in_transit',
-    netKg: 26100,
+    qtyLabel: 'Loaded quantity',
+    qtyValue: '26,100 L',
+    measureHow: 'Flow meter',
     sealNo: 'SL-88408',
     progress: 38,
     trail: [
@@ -185,10 +199,10 @@ export const trips: Trip[] = [
       { x: 45, y: 58 },
     ],
     events: [
-      { id: 'e1', at: '04:55', label: 'Weigh dispatch', detail: 'Net 26,100 kg · bridge', kind: 'ok' },
-      { id: 'e2', at: '05:02', label: 'Seal applied', detail: 'SL-88408 · compartment A/B', kind: 'ok' },
-      { id: 'e3', at: '05:10', label: 'Gate exit', detail: 'Port east gate', kind: 'ok' },
-      { id: 'e4', at: '07:22', label: 'GPS dark', detail: 'No ping 47 min · HIGH alert', kind: 'bad' },
+      { id: 'e1', at: '04:55', label: 'Quantity recorded', detail: '26,100 L from flow meter', kind: 'ok' },
+      { id: 'e2', at: '05:02', label: 'Seal locked', detail: 'SL-88408 · compartments A/B', kind: 'ok' },
+      { id: 'e3', at: '05:10', label: 'Left the gate', detail: 'Port east gate', kind: 'ok' },
+      { id: 'e4', at: '07:22', label: 'Tracker went silent', detail: 'No signal 47 min · alert raised', kind: 'bad' },
     ],
   },
   {
@@ -201,7 +215,9 @@ export const trips: Trip[] = [
     origin: 'Quay stockpile',
     destination: 'Ibadan Yard',
     status: 'in_transit',
-    netKg: 27500,
+    qtyLabel: 'Loaded quantity',
+    qtyValue: '16 buckets',
+    measureHow: 'Loader bucket count',
     sealNo: 'SL-88399',
     progress: 51,
     trail: [
@@ -212,9 +228,9 @@ export const trips: Trip[] = [
       { x: 56, y: 52 },
     ],
     events: [
-      { id: 'e1', at: '06:30', label: 'Weigh dispatch', detail: 'Net 27,500 kg', kind: 'ok' },
-      { id: 'e2', at: '06:38', label: 'Seal applied', detail: 'SL-88399', kind: 'ok' },
-      { id: 'e3', at: '07:45', label: 'Long stop', detail: '38 min near perimeter road', kind: 'warn' },
+      { id: 'e1', at: '06:30', label: 'Quantity recorded', detail: '16 loader buckets', kind: 'ok' },
+      { id: 'e2', at: '06:38', label: 'Seal locked', detail: 'SL-88399', kind: 'ok' },
+      { id: 'e3', at: '07:45', label: 'Long stop', detail: '38 min near fence road', kind: 'warn' },
     ],
   },
 ]
@@ -227,15 +243,21 @@ export const stock: StockRow[] = [
 ]
 
 export const kpis = [
-  { label: 'Active trips', value: '18', hint: '6 owned · 12 contractor' },
-  { label: 'Open alerts', value: '4', hint: '1 critical hold' },
-  { label: 'Oil variance today', value: '−0.92%', hint: 'LPFO over tolerance' },
-  { label: 'POD confirmed', value: '94%', hint: 'Last 7 days' },
+  { label: 'Trucks on the road', value: '18', hint: '6 company · 12 contractor' },
+  { label: 'Problems open', value: '4', hint: '1 payment paused' },
+  { label: 'Oil shortage today', value: '−0.92%', hint: 'LPFO tank check failed' },
+  { label: 'Customer confirmed', value: '94%', hint: 'Last 7 days' },
 ]
 
 export const portChecks = [
-  { title: 'Fence line cameras', status: 'Live', note: '12 zones · sterile strip clear' },
-  { title: 'Exit searches today', status: '37', note: '2 recoveries logged' },
-  { title: 'Tank outlet seals', status: 'Intact', note: 'All manifolds dual-logged' },
-  { title: 'Near-fence staging', status: 'Blocked', note: 'Policy: 8 m setback enforced' },
+  { title: 'Fence cameras', status: 'On', note: 'Clear strip along the fence' },
+  { title: 'Exit checks today', status: '37', note: '2 recoveries logged' },
+  { title: 'Tank outlet seals', status: 'Intact', note: 'All locked and logged' },
+  { title: 'Stacking near fence', status: 'Blocked', note: 'Keep materials 8 m away' },
+]
+
+export const measureGuide = [
+  { product: 'Oil', method: 'Flow meter + tank dip each shift', note: 'No weighbridge needed' },
+  { product: 'Bagged goods', method: 'Count bags + photo the load', note: 'Spot-check a few bags on a pad scale' },
+  { product: 'Sand / granite', method: 'Count loader buckets', note: 'Or use pads / onboard truck scale later' },
 ]

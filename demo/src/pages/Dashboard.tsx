@@ -1,16 +1,23 @@
 import { Link } from 'react-router-dom'
 import { alerts, kpis, stock, trips } from '../data'
 
+const statusLabel: Record<string, string> = {
+  held: 'payment paused',
+  in_transit: 'on the road',
+  delivered: 'delivered',
+  loading: 'loading',
+}
+
 export default function Dashboard() {
   return (
     <main className="page">
       <div className="section-head">
         <div>
-          <h2>Command center</h2>
-          <p className="panel-sub">Owner view — same-day visibility across fleets and products</p>
+          <h2>Today</h2>
+          <p className="panel-sub">Owner view — what needs attention before you pay anyone</p>
         </div>
         <span className="tag">
-          <span className="live-dot" /> Live demo feed
+          <span className="live-dot" /> Sample live view
         </span>
       </div>
 
@@ -27,8 +34,8 @@ export default function Dashboard() {
       <div className="split">
         <section className="panel">
           <div className="panel-pad">
-            <h3 className="panel-title">Open alerts</h3>
-            <p className="panel-sub">Rules engine — weight, seal, GPS, stock</p>
+            <h3 className="panel-title">Problems to check</h3>
+            <p className="panel-sub">Tap one to see the full story</p>
           </div>
           <div className="list">
             {alerts.map((a) => (
@@ -41,7 +48,7 @@ export default function Dashboard() {
                 <div>
                   <strong>{a.title}</strong>
                   <div className="muted" style={{ fontSize: '0.85rem', marginTop: 4 }}>
-                    {a.detail}
+                    {a.plain}
                   </div>
                 </div>
                 <span className="muted" style={{ fontSize: '0.78rem' }}>
@@ -54,23 +61,23 @@ export default function Dashboard() {
 
         <section className="panel">
           <div className="panel-pad">
-            <h3 className="panel-title">Active trips</h3>
-            <p className="panel-sub">Mixed fleet · origin truth model</p>
+            <h3 className="panel-title">Loads today</h3>
+            <p className="panel-sub">Company + contractor trucks</p>
           </div>
           <div className="list">
             {trips.map((t) => (
               <Link key={t.id} className="row" to={`/trips/${t.id}`}>
-                <span className={`badge ${t.status}`}>{t.status.replace('_', ' ')}</span>
+                <span className={`badge ${t.status}`}>{statusLabel[t.status]}</span>
                 <div>
                   <strong>
-                    {t.id} · {t.product}
+                    {t.product} · {t.vehicle}
                   </strong>
                   <div className="muted" style={{ fontSize: '0.85rem', marginTop: 4 }}>
-                    {t.vehicle} · {t.fleet} · {t.driver}
+                    {t.qtyValue} · {t.driver}
                   </div>
                 </div>
                 <span className="mono muted" style={{ fontSize: '0.85rem' }}>
-                  {(t.netKg / 1000).toFixed(1)} t
+                  {t.qtyValue.split(' ')[0]}
                 </span>
               </Link>
             ))}
@@ -80,19 +87,22 @@ export default function Dashboard() {
 
       <section className="panel" style={{ marginTop: '1rem' }}>
         <div className="panel-pad">
-          <h3 className="panel-title">Daily stock reconcile</h3>
-          <p className="panel-sub">Opening + produced − loaded should match closing. Red = investigate today.</p>
+          <h3 className="panel-title">Did the tanks and stores match today?</h3>
+          <p className="panel-sub">
+            Start + produced − loaded should equal what is left. Red = investigate today (no weighbridge
+            required — this is tank dips and counts).
+          </p>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
                 <th>Product</th>
-                <th>Opening</th>
+                <th>Start</th>
                 <th>Produced</th>
-                <th>Loaded</th>
-                <th>Closing</th>
-                <th>Variance</th>
+                <th>Loaded out</th>
+                <th>Left</th>
+                <th>Gap</th>
               </tr>
             </thead>
             <tbody>

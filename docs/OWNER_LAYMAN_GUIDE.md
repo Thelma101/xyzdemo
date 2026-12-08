@@ -17,8 +17,8 @@ If any answer is unclear, don’t pay / don’t close the trip.
 
 ## What to put in place
 
-### 1. Weigh every truck before it leaves
-Record weight, driver, truck number, and product. This is your official starting figure.
+### 1. Record quantity before the truck leaves
+No weighbridge required. Oil: flow meter / tank marks. Bags: count + photo. Sand/granite: loader bucket count. Also record driver, truck number, and product.
 
 ### 2. Seal every truck
 Put a numbered seal on after loading. If the seal is broken before delivery, treat it as a problem.
@@ -27,7 +27,7 @@ Put a numbered seal on after loading. If the seal is broken before delivery, tre
 GPS so you see if it goes off-route or makes strange stops. No working tracker = no loading.
 
 ### 4. Get proof of delivery
-Receiver confirms delivery on phone (name/signature + photo). You may not have scales at the customer — so your leaving weight + seal + GPS + delivery proof is your protection.
+Receiver confirms delivery on phone (name/signature + photo). Your leaving quantity + seal + GPS + delivery proof is your protection.
 
 ### 5. Check the numbers every day
 Compare: stock at start → produced → loaded out → stock left. If it doesn’t add up, investigate the same day.
@@ -58,7 +58,7 @@ The person who loads should not be the same person who records production or app
 
 | You invest in | You get |
 |---------------|---------|
-| Scales, seals, GPS, cameras, simple phone delivery proof | Fewer “missing” loads |
+| Quantity method (meter/count), seals, GPS, cameras, phone delivery proof | Fewer “missing” loads |
 | Daily stock check | Early warning when oil or materials don’t add up |
 | Clear rules for drivers and staff | People know theft has consequences |
 | Pay transporters only when delivery is confirmed | Less incentive to cheat |
@@ -67,8 +67,8 @@ The person who loads should not be the same person who records production or app
 
 ## Start in 30 days (don’t do everything at once)
 
-1. Weigh + seal + photo every outgoing load  
-2. Cameras on fence, scales, and oil loading  
+1. Quantity + seal + photo every outgoing load  
+2. Cameras on fence and oil loading  
 3. GPS on trucks before they get loaded  
 4. Daily oil/materials balance check  
 5. Random gate searches  

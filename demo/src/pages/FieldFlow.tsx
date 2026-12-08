@@ -3,24 +3,24 @@ import { Check } from 'lucide-react'
 
 const steps = [
   {
-    title: '1 · Create trip',
-    body: 'Pick truck, driver, product, destination. System blocks load if tracker is offline.',
+    title: '1 · Start the load',
+    body: 'Choose truck, driver, product, destination. If the tracker is off, loading is blocked.',
   },
   {
-    title: '2 · Capture weight',
-    body: 'Weighbridge ticket auto-pulls gross / tare / net. Manual entry is marked low-trust.',
+    title: '2 · Record quantity',
+    body: 'Oil: flow meter reading. Bags: count + photo. Sand/granite: loader bucket count. No weighbridge required.',
   },
   {
-    title: '3 · Apply seal',
-    body: 'Enter seal number, take photo, dual sign-off. Seal becomes part of the trip record.',
+    title: '3 · Lock the seal',
+    body: 'Enter seal number, take a photo, two people confirm.',
   },
   {
-    title: '4 · Gate out',
-    body: 'Checkpoint scan. Trip goes in_transit. GPS trail starts streaming.',
+    title: '4 · Leave the gate',
+    body: 'Gate officer confirms. Truck is now “on the road” and GPS is watched.',
   },
   {
-    title: '5 · Proof of delivery',
-    body: 'Receiver gets OTP. Driver captures photo + geo. Trip can close if no critical alerts.',
+    title: '5 · Customer confirms',
+    body: 'Customer gets a code on their phone. Driver adds a photo. Trip can close if nothing is wrong.',
   },
 ]
 
@@ -31,8 +31,8 @@ export default function FieldFlow() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h2>Field app</h2>
-          <p className="panel-sub">What loaders, gate, and drivers use — keep it simple so adoption sticks</p>
+          <h2>Phone app</h2>
+          <p className="panel-sub">What loaders, gate staff, and drivers use — keep it simple</p>
         </div>
       </div>
 
@@ -68,23 +68,23 @@ export default function FieldFlow() {
             ))}
 
             <button className="btn btn-primary" type="button" style={{ width: '100%', justifyContent: 'center' }}>
-              {active < steps.length - 1 ? 'Confirm step' : 'Submit POD'}
+              {active < steps.length - 1 ? 'Confirm this step' : 'Send customer code'}
             </button>
           </div>
         </div>
 
         <section className="panel panel-pad">
-          <h3 className="panel-title">Why this wins with staff</h3>
+          <h3 className="panel-title">Why staff will use it</h3>
           <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Fraud systems fail when the app is painful. The field flow is five taps, photos where they
-            matter, and hard stops only when risk is real.
+            If the phone steps are hard, people go back to paper. So we keep five clear steps and only hard-stop
+            when risk is real.
           </p>
           <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.75 }}>
-            <li>Works on Android-first devices common in the yard</li>
-            <li>Offline queue for photos; GPS resumes when signal returns</li>
-            <li>Same trip ID from plant → port → customer</li>
-            <li>Contractor drivers use the same rules as owned fleet</li>
-            <li>Exceptions go to an ops desk — not a WhatsApp group</li>
+            <li>Works on common Android phones in the yard</li>
+            <li>Photos save even if network is weak</li>
+            <li>Same load number from plant to customer</li>
+            <li>Contractors follow the same rules</li>
+            <li>Problems go to one desk — not a WhatsApp group</li>
           </ul>
           <div
             style={{
@@ -95,10 +95,10 @@ export default function FieldFlow() {
               background: 'rgba(232,163,23,0.08)',
             }}
           >
-            <strong>Client line</strong>
+            <strong>Line for the owner</strong>
             <p className="panel-sub" style={{ marginTop: 6 }}>
-              “Your people already move trucks. We just make every handoff leave a record the company can
-              trust — and pay against.”
+              “Your people already load trucks. We just make every handoff leave a record you can trust — and
+              pay against.”
             </p>
           </div>
         </section>

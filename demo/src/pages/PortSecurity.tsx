@@ -8,8 +8,8 @@ export default function PortSecurity() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h2>Port &amp; petty theft</h2>
-          <p className="panel-sub">Two common leaks: goods over the fence, and oil taken before it’s counted</p>
+          <h2>Port theft</h2>
+          <p className="panel-sub">Two common tricks: throw goods over the fence, or take oil before it is counted</p>
         </div>
       </div>
 
@@ -17,11 +17,11 @@ export default function PortSecurity() {
         <section className="panel panel-pad">
           <Fence size={22} color="#e8a317" />
           <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
-            Fence dump → collect later
+            Throw over the fence, collect later
           </h3>
           <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Workers throw bags or materials over the perimeter, then recover them after shift. The demo
-            controls below are what ops enforces in the yard — logged in the same system as trips.
+            Staff dump bags or materials near/over the fence, then pick them up after work. These controls
+            make that hard — and log incidents in the same system as truck loads.
           </p>
           <div className="port-grid">
             {portChecks.map((c) => (
@@ -51,11 +51,11 @@ export default function PortSecurity() {
         <section className="panel panel-pad">
           <Droplets size={22} color="#e8a317" />
           <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
-            Oil skimmed before reporting
+            Take oil before the number is written
           </h3>
           <p className="panel-sub">
-            If production is written down after someone has already taken product, the books look fine until
-            the tank is dipped. Trip Control forces the daily triangle.
+            If someone removes oil and the books are written afterward, the paper can look fine. A tank dip
+            morning and evening catches the gap — no weighbridge needed.
           </p>
           <div
             style={{
@@ -67,59 +67,54 @@ export default function PortSecurity() {
             }}
           >
             <div className="muted" style={{ fontSize: '0.75rem' }}>
-              LPFO · Shift A reconcile
+              LPFO · today’s tank check
             </div>
             <div className="mono" style={{ fontSize: '1.8rem', fontFamily: 'var(--serif)', color: '#ffb0a6' }}>
-              {oil.variancePct.toFixed(2)}% gap
+              {oil.variancePct.toFixed(2)}% short
             </div>
             <p className="panel-sub" style={{ marginTop: 6 }}>
-              Opening {oil.opening.toLocaleString()} + produced {oil.produced.toLocaleString()} − loaded{' '}
-              {oil.loaded.toLocaleString()} ≠ closing {oil.closing.toLocaleString()} {oil.unit}
+              Start {oil.opening.toLocaleString()} + produced {oil.produced.toLocaleString()} − loaded{' '}
+              {oil.loaded.toLocaleString()} does not equal left {oil.closing.toLocaleString()} {oil.unit}
             </p>
           </div>
           <ul style={{ color: 'var(--muted)', lineHeight: 1.7, paddingLeft: '1.1rem', marginBottom: 0 }}>
-            <li>Tank dip at start and end of shift (two people)</li>
-            <li>Meter ticket required before dispatch weigh</li>
-            <li>Locked/sealed manifolds with camera coverage</li>
-            <li>No jerry cans in the rack area</li>
+            <li>Dip the tank at start and end of shift (two people)</li>
+            <li>Loading must match the meter reading</li>
+            <li>Lock and seal tank outlets; put cameras on them</li>
+            <li>No jerry cans in the loading area</li>
           </ul>
         </section>
       </div>
 
       <section className="panel panel-pad">
-        <div className="section-head" style={{ marginBottom: 0 }}>
-          <div>
-            <h3 className="panel-title">What the owner asks every morning</h3>
-            <p className="panel-sub">Three questions — answered on one screen</p>
-          </div>
-        </div>
+        <h3 className="panel-title">Three questions for the owner every morning</h3>
         <div className="port-grid" style={{ marginTop: '1rem' }}>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
             <Camera size={18} color="#e8a317" />
             <div>
               <strong>Did anything leave the fence uncounted?</strong>
-              <p className="panel-sub">Cameras, sterile strip, exit searches, incident log.</p>
+              <p className="panel-sub">Cameras, clear strip, exit checks.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
             <Droplets size={18} color="#e8a317" />
             <div>
               <strong>Does oil in the tank match the books?</strong>
-              <p className="panel-sub">Daily reconcile before the next shift signs off.</p>
+              <p className="panel-sub">Finish the daily check before the next shift.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
             <Search size={18} color="#e8a317" />
             <div>
-              <strong>Which trips are on hold?</strong>
-              <p className="panel-sub">Broken seals, dark GPS, stock gaps — no silent write-offs.</p>
+              <strong>Which loads have payment paused?</strong>
+              <p className="panel-sub">Broken seals, silent trackers, stock gaps.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
             <Fence size={18} color="#e8a317" />
             <div>
-              <strong>Are contractors playing by the same rules?</strong>
-              <p className="panel-sub">No live tracker / no seal compliance = no load.</p>
+              <strong>Are contractors on the same rules?</strong>
+              <p className="panel-sub">No working tracker / no seal = no load.</p>
             </div>
           </article>
         </div>
