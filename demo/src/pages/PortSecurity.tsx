@@ -1,6 +1,8 @@
 import { portChecks, stock } from '../data'
 import { Fence, Droplets, Search, Camera } from 'lucide-react'
 
+const green = '#1f7a4d'
+
 export default function PortSecurity() {
   const oil = stock.find((s) => s.product.includes('LPFO'))!
 
@@ -15,7 +17,7 @@ export default function PortSecurity() {
 
       <div className="hero-panel">
         <section className="panel panel-pad">
-          <Fence size={22} color="#e8a317" />
+          <Fence size={22} color={green} />
           <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
             Throw over the fence, collect later
           </h3>
@@ -25,19 +27,11 @@ export default function PortSecurity() {
           </p>
           <div className="port-grid">
             {portChecks.map((c) => (
-              <div
-                key={c.title}
-                style={{
-                  border: '1px solid var(--line)',
-                  borderRadius: 12,
-                  padding: '0.85rem',
-                  background: 'rgba(0,0,0,0.18)',
-                }}
-              >
+              <div key={c.title} className="soft-card">
                 <div className="muted" style={{ fontSize: '0.75rem' }}>
                   {c.title}
                 </div>
-                <div style={{ fontSize: '1.25rem', margin: '0.25rem 0', fontFamily: 'var(--serif)' }}>
+                <div style={{ fontSize: '1.25rem', margin: '0.25rem 0', fontFamily: 'var(--serif)', fontWeight: 600 }}>
                   {c.status}
                 </div>
                 <div className="muted" style={{ fontSize: '0.8rem' }}>
@@ -49,7 +43,7 @@ export default function PortSecurity() {
         </section>
 
         <section className="panel panel-pad">
-          <Droplets size={22} color="#e8a317" />
+          <Droplets size={22} color={green} />
           <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
             Take oil before the number is written
           </h3>
@@ -57,19 +51,11 @@ export default function PortSecurity() {
             If someone removes oil and the books are written afterward, the paper can look fine. A tank dip
             morning and evening catches the gap — no weighbridge needed.
           </p>
-          <div
-            style={{
-              marginTop: '1.1rem',
-              padding: '1rem',
-              borderRadius: 12,
-              background: 'rgba(232,93,76,0.1)',
-              border: '1px solid rgba(232,93,76,0.28)',
-            }}
-          >
+          <div className="alert-box">
             <div className="muted" style={{ fontSize: '0.75rem' }}>
               LPFO · today’s tank check
             </div>
-            <div className="mono" style={{ fontSize: '1.8rem', fontFamily: 'var(--serif)', color: '#ffb0a6' }}>
+            <div className="mono" style={{ fontSize: '1.8rem', fontFamily: 'var(--serif)', color: '#c23b2e', fontWeight: 600 }}>
               {oil.variancePct.toFixed(2)}% short
             </div>
             <p className="panel-sub" style={{ marginTop: 6 }}>
@@ -90,28 +76,28 @@ export default function PortSecurity() {
         <h3 className="panel-title">Three questions for the owner every morning</h3>
         <div className="port-grid" style={{ marginTop: '1rem' }}>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Camera size={18} color="#e8a317" />
+            <Camera size={18} color={green} />
             <div>
               <strong>Did anything leave the fence uncounted?</strong>
               <p className="panel-sub">Cameras, clear strip, exit checks.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Droplets size={18} color="#e8a317" />
+            <Droplets size={18} color={green} />
             <div>
               <strong>Does oil in the tank match the books?</strong>
               <p className="panel-sub">Finish the daily check before the next shift.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Search size={18} color="#e8a317" />
+            <Search size={18} color={green} />
             <div>
               <strong>Which loads have payment paused?</strong>
               <p className="panel-sub">Broken seals, silent trackers, stock gaps.</p>
             </div>
           </article>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Fence size={18} color="#e8a317" />
+            <Fence size={18} color={green} />
             <div>
               <strong>Are contractors on the same rules?</strong>
               <p className="panel-sub">No working tracker / no seal = no load.</p>

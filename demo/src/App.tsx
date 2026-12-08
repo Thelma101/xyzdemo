@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import Overview from './pages/Overview'
 import Dashboard from './pages/Dashboard'
 import TripDetail from './pages/TripDetail'
@@ -10,13 +10,15 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">X</div>
-          <div>
-            <h1>XYZ Trip Control</h1>
-            <p>Stop losses on oil &amp; building materials</p>
-          </div>
+          <Link to="/">
+            <div className="brand-mark">XL</div>
+            <div>
+              <h1>xyzgreenlunardemo</h1>
+              <p>Trip control for oil &amp; building materials</p>
+            </div>
+          </Link>
         </div>
-        <nav className="nav">
+        <nav className="nav" aria-label="Main">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : undefined)}>
             Owner story
           </NavLink>
@@ -33,7 +35,7 @@ export default function App() {
             Phone app
           </NavLink>
         </nav>
-        <span className="demo-pill">Client demo</span>
+        <span className="demo-pill">Demo</span>
       </header>
 
       <Routes>

@@ -52,7 +52,7 @@ export default function Overview() {
       <div className="split" style={{ marginBottom: '1.25rem' }}>
         <article className="panel panel-pad">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <XCircle size={18} color="#e85d4c" />
+            <XCircle size={18} className="icon-accent" color="#c23b2e" />
             <h3 className="panel-title" style={{ margin: 0 }}>
               Without this
             </h3>
@@ -66,7 +66,7 @@ export default function Overview() {
         </article>
         <article className="panel panel-pad">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <CheckCircle2 size={18} color="#3ecf8e" />
+            <CheckCircle2 size={18} color="#1f7a4d" />
             <h3 className="panel-title" style={{ margin: 0 }}>
               With this
             </h3>

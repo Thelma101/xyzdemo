@@ -123,15 +123,7 @@ export default function TripDetail() {
             ))}
           </ul>
           {trip.status === 'held' && (
-            <div
-              style={{
-                marginTop: '1rem',
-                padding: '0.9rem 1rem',
-                borderRadius: 12,
-                border: '1px solid rgba(232,93,76,0.35)',
-                background: 'rgba(232,93,76,0.1)',
-              }}
-            >
+            <div className="alert-box">
               <strong>Payment paused</strong>
               <p className="panel-sub" style={{ marginTop: 4 }}>
                 The seal was opened on the road. Fix the case first — then you can close the trip and pay.

@@ -40,7 +40,7 @@ export default function FieldFlow() {
         <div className="phone">
           <div className="phone-bar">
             <span>09:41</span>
-            <span>XYZ Field</span>
+            <span>xyzgreenlunardemo</span>
             <span>LTE</span>
           </div>
           <div className="phone-body">
@@ -86,15 +86,7 @@ export default function FieldFlow() {
             <li>Contractors follow the same rules</li>
             <li>Problems go to one desk — not a WhatsApp group</li>
           </ul>
-          <div
-            style={{
-              marginTop: '1.25rem',
-              padding: '1rem',
-              borderRadius: 12,
-              border: '1px solid var(--line)',
-              background: 'rgba(232,163,23,0.08)',
-            }}
-          >
+          <div className="soft-card ok-box" style={{ marginTop: '1.25rem' }}>
             <strong>Line for the owner</strong>
             <p className="panel-sub" style={{ marginTop: 6 }}>
               “Your people already load trucks. We just make every handoff leave a record you can trust — and
