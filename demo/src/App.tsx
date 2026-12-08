@@ -20,22 +20,21 @@ export default function App() {
         </div>
         <nav className="nav" aria-label="Main">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            Owner story
+            Home
           </NavLink>
           <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'active' : undefined)}>
             Today
           </NavLink>
           <NavLink to="/trips/TRP-2408" className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            Problem trip
+            Held load
           </NavLink>
           <NavLink to="/port" className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            Port theft
+            Port
           </NavLink>
           <NavLink to="/field" className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            Phone app
+            Field
           </NavLink>
         </nav>
-        <span className="demo-pill">Demo</span>
       </header>
 
       <Routes>

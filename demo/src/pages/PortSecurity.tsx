@@ -73,7 +73,7 @@ export default function PortSecurity() {
       </div>
 
       <section className="panel panel-pad">
-        <h3 className="panel-title">Three questions for the owner every morning</h3>
+        <h3 className="panel-title">Morning checklist</h3>
         <div className="port-grid" style={{ marginTop: '1rem' }}>
           <article style={{ display: 'flex', gap: '0.75rem' }}>
             <Camera size={18} color={green} />

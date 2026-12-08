@@ -257,7 +257,7 @@ export const portChecks = [
 ]
 
 export const measureGuide = [
-  { product: 'Oil', method: 'Flow meter + tank dip each shift', note: 'No weighbridge needed' },
-  { product: 'Bagged goods', method: 'Count bags + photo the load', note: 'Spot-check a few bags on a pad scale' },
-  { product: 'Sand / granite', method: 'Count loader buckets', note: 'Or use pads / onboard truck scale later' },
+  { product: 'Oil', method: 'Flow meter + tank dip each shift', note: 'Primary quantity control' },
+  { product: 'Bagged goods', method: 'Count bags + photo the load', note: 'Spot-check sample bags when needed' },
+  { product: 'Sand / granite', method: 'Count loader buckets', note: 'Pad or onboard truck scale optional later' },
 ]

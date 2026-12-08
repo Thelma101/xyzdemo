@@ -14,10 +14,10 @@ export default function Dashboard() {
       <div className="section-head">
         <div>
           <h2>Today</h2>
-          <p className="panel-sub">Owner view — what needs attention before you pay anyone</p>
+          <p className="panel-sub">Loads and issues that need attention before payment</p>
         </div>
         <span className="tag">
-          <span className="live-dot" /> Sample live view
+          <span className="live-dot" /> Live
         </span>
       </div>
 
@@ -89,8 +89,7 @@ export default function Dashboard() {
         <div className="panel-pad">
           <h3 className="panel-title">Did the tanks and stores match today?</h3>
           <p className="panel-sub">
-            Start + produced − loaded should equal what is left. Red = investigate today (no weighbridge
-            required — this is tank dips and counts).
+            Start + produced − loaded should equal what is left. Red = investigate today.
           </p>
         </div>
         <div style={{ overflowX: 'auto' }}>

@@ -8,7 +8,7 @@ const steps = [
   },
   {
     title: '2 · Record quantity',
-    body: 'Oil: flow meter reading. Bags: count + photo. Sand/granite: loader bucket count. No weighbridge required.',
+    body: 'Oil: flow meter reading. Bags: count + photo. Sand/granite: loader bucket count.',
   },
   {
     title: '3 · Lock the seal',
@@ -16,7 +16,7 @@ const steps = [
   },
   {
     title: '4 · Leave the gate',
-    body: 'Gate officer confirms. Truck is now “on the road” and GPS is watched.',
+    body: 'Gate officer confirms. Truck is now on the road and GPS is watched.',
   },
   {
     title: '5 · Customer confirms',
@@ -31,8 +31,8 @@ export default function FieldFlow() {
     <main className="page">
       <div className="section-head">
         <div>
-          <h2>Phone app</h2>
-          <p className="panel-sub">What loaders, gate staff, and drivers use — keep it simple</p>
+          <h2>Field</h2>
+          <p className="panel-sub">Load, seal, gate, and delivery steps on the phone</p>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default function FieldFlow() {
         <div className="phone">
           <div className="phone-bar">
             <span>09:41</span>
-            <span>xyzgreenlunardemo</span>
+            <span>Field</span>
             <span>LTE</span>
           </div>
           <div className="phone-body">
@@ -74,25 +74,14 @@ export default function FieldFlow() {
         </div>
 
         <section className="panel panel-pad">
-          <h3 className="panel-title">Why staff will use it</h3>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            If the phone steps are hard, people go back to paper. So we keep five clear steps and only hard-stop
-            when risk is real.
-          </p>
+          <h3 className="panel-title">Field rules</h3>
           <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.75 }}>
             <li>Works on common Android phones in the yard</li>
             <li>Photos save even if network is weak</li>
             <li>Same load number from plant to customer</li>
             <li>Contractors follow the same rules</li>
-            <li>Problems go to one desk — not a WhatsApp group</li>
+            <li>Exceptions go to one ops desk</li>
           </ul>
-          <div className="soft-card ok-box" style={{ marginTop: '1.25rem' }}>
-            <strong>Line for the owner</strong>
-            <p className="panel-sub" style={{ marginTop: 6 }}>
-              “Your people already load trucks. We just make every handoff leave a record you can trust — and
-              pay against.”
-            </p>
-          </div>
         </section>
       </div>
     </main>

@@ -7,9 +7,6 @@ export default function Overview() {
     <main className="page">
       <section className="hero-panel">
         <div>
-          <p className="tag" style={{ marginBottom: '0.85rem' }}>
-            <span className="live-dot" /> For the owner — plain English
-          </p>
           <h2 className="display">
             Know what left. <em>Know if it arrived.</em>
           </h2>
@@ -19,10 +16,10 @@ export default function Overview() {
           </p>
           <div className="cta-row">
             <Link className="btn btn-primary" to="/dashboard">
-              See today’s problems <ArrowRight size={16} />
+              View today’s loads <ArrowRight size={16} />
             </Link>
             <Link className="btn btn-ghost" to="/trips/TRP-2408">
-              Show me one bad trip
+              Open held tanker
             </Link>
           </div>
         </div>
@@ -52,7 +49,7 @@ export default function Overview() {
       <div className="split" style={{ marginBottom: '1.25rem' }}>
         <article className="panel panel-pad">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <XCircle size={18} className="icon-accent" color="#c23b2e" />
+            <XCircle size={18} color="#c23b2e" />
             <h3 className="panel-title" style={{ margin: 0 }}>
               Without this
             </h3>
@@ -80,18 +77,18 @@ export default function Overview() {
         </article>
       </div>
 
-      <section className="panel" style={{ marginBottom: '1.25rem' }}>
+      <section className="panel">
         <div className="panel-pad">
-          <h3 className="panel-title">No weighbridge? Here’s how we still count</h3>
-          <p className="panel-sub">Quantity is still recorded — just with tools that fit your site.</p>
+          <h3 className="panel-title">How quantity is recorded</h3>
+          <p className="panel-sub">Works without a weighbridge.</p>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
                 <th>Product</th>
-                <th>How we count it</th>
-                <th>Note</th>
+                <th>Method</th>
+                <th>Detail</th>
               </tr>
             </thead>
             <tbody>
@@ -106,23 +103,6 @@ export default function Overview() {
           </table>
         </div>
       </section>
-
-      <section className="panel panel-pad">
-        <h3 className="panel-title">3-minute client walkthrough</h3>
-        <p className="muted" style={{ margin: '0.5rem 0 0', lineHeight: 1.7 }}>
-          1. This page — the idea.
-          <br />
-          2. <Link to="/dashboard">Today</Link> — what needs your attention.
-          <br />
-          3. <Link to="/trips/TRP-2408">Problem trip</Link> — seal opened; payment paused.
-          <br />
-          4. <Link to="/port">Port theft</Link> — fence + oil skim.
-          <br />
-          5. <Link to="/field">Phone app</Link> — what staff tap (optional).
-        </p>
-      </section>
-
-      <p className="footer-note">Sample story for XYZ · not live devices yet</p>
     </main>
   )
 }

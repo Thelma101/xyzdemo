@@ -182,19 +182,6 @@ input {
   text-decoration: none;
 }
 
-.demo-pill {
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--green-deep);
-  border: 1px solid #b7dcc8;
-  background: var(--green-soft);
-  padding: 0.4rem 0.7rem;
-  border-radius: 999px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .page {
   padding: 1.75rem 1.5rem 2.5rem;
   max-width: 1120px;
