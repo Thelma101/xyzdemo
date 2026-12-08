@@ -26,3 +26,11 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Docs (keep local only — do not push)
+docs/
+*.md
+!README.md
+*.pdf
+*.html
+!demo/index.html
