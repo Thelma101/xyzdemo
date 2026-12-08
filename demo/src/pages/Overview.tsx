@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react'
-import { measureGuide } from '../data'
+import { ArrowRight, Camera, Scale, ShieldCheck, Truck } from 'lucide-react'
+import { measureGuide, products } from '../data'
 
 export default function Overview() {
   return (
@@ -8,86 +8,83 @@ export default function Overview() {
       <section className="hero-panel">
         <div>
           <h2 className="display">
-            Know what left. <em>Know if it arrived.</em>
+            Watch the yard. <em>Count every load.</em>
           </h2>
           <p className="lede">
-            XYZ moves oil and building materials. This system records every load, watches the truck on the
-            road, and alerts you the same day if something looks wrong — even without a weighbridge.
+            xyzgreenlunardemo helps XYZ move cooking oil, noodles, seasoning cubes, soya beans, and shea
+            butter for export — with security cameras, traffic control, and weighbridge quantity checks.
           </p>
           <div className="cta-row">
             <Link className="btn btn-primary" to="/dashboard">
-              View today’s loads <ArrowRight size={16} />
+              View today <ArrowRight size={16} />
             </Link>
-            <Link className="btn btn-ghost" to="/trips/TRP-2408">
-              Open held tanker
+            <Link className="btn btn-ghost" to="/port">
+              Open security
             </Link>
           </div>
+          <p className="muted" style={{ marginTop: '1.1rem', fontSize: '0.92rem' }}>
+            Products: {products.join(' · ')}
+          </p>
         </div>
 
         <aside className="panel panel-pad">
-          <p className="panel-title">Four things that must agree</p>
-          <ol style={{ margin: '0.75rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.75 }}>
+          <p className="panel-title">What the system covers</p>
+          <ul style={{ margin: '0.85rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.8 }}>
             <li>
-              <strong style={{ color: 'var(--text)' }}>How much left</strong> — meter, bag count, or loader buckets
+              <strong style={{ color: 'var(--text)' }}>Security (VMS)</strong> — cameras on gates, yards, and load bays
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Seal</strong> — still locked until delivery
+              <strong style={{ color: 'var(--text)' }}>Traffic control</strong> — who enters, waits, and leaves
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Tracker</strong> — truck stayed on the right road
+              <strong style={{ color: 'var(--text)' }}>Quantity</strong> — weighbridge ticket on every load
             </li>
-            <li>
-              <strong style={{ color: 'var(--text)' }}>Customer OK</strong> — they confirm on their phone
-            </li>
-          </ol>
-          <p className="panel-sub" style={{ marginTop: '1rem' }}>
-            If one breaks → you see an alert → you can pause payment.
-          </p>
+          </ul>
         </aside>
       </section>
 
-      <div className="split" style={{ marginBottom: '1.25rem' }}>
+      <div className="port-grid" style={{ marginBottom: '1.25rem' }}>
         <article className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <XCircle size={18} color="#c23b2e" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Without this
-            </h3>
-          </div>
-          <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.7 }}>
-            <li>Oil “disappears” and you only notice at month-end</li>
-            <li>Bags get thrown over the fence</li>
-            <li>Drivers and clerks blame each other</li>
-            <li>You still pay the transporter</li>
-          </ul>
+          <Camera size={20} color="#1f7a4d" />
+          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
+            Security VMS
+          </h3>
+          <p className="panel-sub">See gates, warehouses, and export staging. Alerts when a camera drops or a seal is opened on camera.</p>
         </article>
         <article className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <CheckCircle2 size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              With this
-            </h3>
-          </div>
-          <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.7 }}>
-            <li>Alert in minutes when a seal opens or GPS dies</li>
-            <li>Daily tank check catches skimmed oil</li>
-            <li>One trip record with photos and names</li>
-            <li>Pay only when the trip is clean</li>
-          </ul>
+          <Truck size={20} color="#1f7a4d" />
+          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
+            Traffic control
+          </h3>
+          <p className="panel-sub">Manage inbound queues, holding bays, and outbound slots so trucks don’t clog the yard.</p>
+        </article>
+        <article className="panel panel-pad">
+          <Scale size={20} color="#1f7a4d" />
+          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
+            Monitor quantity
+          </h3>
+          <p className="panel-sub">Every truck hits the weighbridge. Net weight is locked to the trip before the gate opens.</p>
+        </article>
+        <article className="panel panel-pad">
+          <ShieldCheck size={20} color="#1f7a4d" />
+          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
+            Weighbridge
+          </h3>
+          <p className="panel-sub">Already on site. The app pulls the ticket (gross / tare / net) into each load record.</p>
         </article>
       </div>
 
       <section className="panel">
         <div className="panel-pad">
-          <h3 className="panel-title">How quantity is recorded</h3>
-          <p className="panel-sub">Works without a weighbridge.</p>
+          <h3 className="panel-title">Quantity by product</h3>
+          <p className="panel-sub">Simple rule: no weigh ticket, no exit.</p>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
             <thead>
               <tr>
                 <th>Product</th>
-                <th>Method</th>
+                <th>How we count</th>
                 <th>Detail</th>
               </tr>
             </thead>

@@ -14,7 +14,7 @@ export default function App() {
             <div className="brand-mark">XL</div>
             <div>
               <h1>xyzgreenlunardemo</h1>
-              <p>Trip control for oil &amp; building materials</p>
+              <p>Security · traffic · quantity</p>
             </div>
           </Link>
         </div>
@@ -29,7 +29,7 @@ export default function App() {
             Held load
           </NavLink>
           <NavLink to="/port" className={({ isActive }) => (isActive ? 'active' : undefined)}>
-            Port
+            Security
           </NavLink>
           <NavLink to="/field" className={({ isActive }) => (isActive ? 'active' : undefined)}>
             Field

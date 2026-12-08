@@ -8,13 +8,19 @@ const statusLabel: Record<string, string> = {
   loading: 'loading',
 }
 
+function alertLink(tripId: string) {
+  if (tripId.startsWith('TRP')) return `/trips/${tripId}`
+  if (tripId === 'TRAFFIC' || tripId === 'VMS') return '/port'
+  return '/dashboard'
+}
+
 export default function Dashboard() {
   return (
     <main className="page">
       <div className="section-head">
         <div>
           <h2>Today</h2>
-          <p className="panel-sub">Loads and issues that need attention before payment</p>
+          <p className="panel-sub">Loads, weigh tickets, and yard alerts</p>
         </div>
         <span className="tag">
           <span className="live-dot" /> Live
@@ -34,16 +40,12 @@ export default function Dashboard() {
       <div className="split">
         <section className="panel">
           <div className="panel-pad">
-            <h3 className="panel-title">Problems to check</h3>
-            <p className="panel-sub">Tap one to see the full story</p>
+            <h3 className="panel-title">Alerts</h3>
+            <p className="panel-sub">Security, traffic, and quantity</p>
           </div>
           <div className="list">
             {alerts.map((a) => (
-              <Link
-                key={a.id}
-                className="row"
-                to={a.tripId.startsWith('TRP') ? `/trips/${a.tripId}` : '/port'}
-              >
+              <Link key={a.id} className="row" to={alertLink(a.tripId)}>
                 <span className={`badge ${a.severity}`}>{a.severity}</span>
                 <div>
                   <strong>{a.title}</strong>
@@ -61,8 +63,8 @@ export default function Dashboard() {
 
         <section className="panel">
           <div className="panel-pad">
-            <h3 className="panel-title">Loads today</h3>
-            <p className="panel-sub">Company + contractor trucks</p>
+            <h3 className="panel-title">Loads</h3>
+            <p className="panel-sub">Weighbridge net on each trip</p>
           </div>
           <div className="list">
             {trips.map((t) => (
@@ -77,7 +79,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <span className="mono muted" style={{ fontSize: '0.85rem' }}>
-                  {t.qtyValue.split(' ')[0]}
+                  {t.qtyValue}
                 </span>
               </Link>
             ))}
@@ -87,10 +89,8 @@ export default function Dashboard() {
 
       <section className="panel" style={{ marginTop: '1rem' }}>
         <div className="panel-pad">
-          <h3 className="panel-title">Did the tanks and stores match today?</h3>
-          <p className="panel-sub">
-            Start + produced − loaded should equal what is left. Red = investigate today.
-          </p>
+          <h3 className="panel-title">Stock vs loaded</h3>
+          <p className="panel-sub">Start + produced − loaded should match what is left. Red = check today.</p>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
@@ -99,7 +99,7 @@ export default function Dashboard() {
                 <th>Product</th>
                 <th>Start</th>
                 <th>Produced</th>
-                <th>Loaded out</th>
+                <th>Loaded</th>
                 <th>Left</th>
                 <th>Gap</th>
               </tr>

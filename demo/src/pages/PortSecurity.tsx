@@ -1,109 +1,77 @@
-import { portChecks, stock } from '../data'
-import { Fence, Droplets, Search, Camera } from 'lucide-react'
+import { securityChecks } from '../data'
+import { Camera, Scale, Truck } from 'lucide-react'
 
 const green = '#1f7a4d'
 
 export default function PortSecurity() {
-  const oil = stock.find((s) => s.product.includes('LPFO'))!
-
   return (
     <main className="page">
       <div className="section-head">
         <div>
-          <h2>Port theft</h2>
-          <p className="panel-sub">Two common tricks: throw goods over the fence, or take oil before it is counted</p>
+          <h2>Security &amp; traffic</h2>
+          <p className="panel-sub">VMS cameras, gate flow, and weighbridge status</p>
         </div>
       </div>
 
-      <div className="hero-panel">
-        <section className="panel panel-pad">
-          <Fence size={22} color={green} />
-          <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
-            Throw over the fence, collect later
-          </h3>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Staff dump bags or materials near/over the fence, then pick them up after work. These controls
-            make that hard — and log incidents in the same system as truck loads.
-          </p>
-          <div className="port-grid">
-            {portChecks.map((c) => (
-              <div key={c.title} className="soft-card">
-                <div className="muted" style={{ fontSize: '0.75rem' }}>
-                  {c.title}
-                </div>
-                <div style={{ fontSize: '1.25rem', margin: '0.25rem 0', fontFamily: 'var(--serif)', fontWeight: 600 }}>
-                  {c.status}
-                </div>
-                <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  {c.note}
-                </div>
-              </div>
-            ))}
+      <div className="port-grid" style={{ marginBottom: '1.25rem' }}>
+        {securityChecks.map((c) => (
+          <div key={c.title} className="panel panel-pad">
+            <div className="muted" style={{ fontSize: '0.75rem' }}>
+              {c.title}
+            </div>
+            <div style={{ fontSize: '1.45rem', margin: '0.3rem 0', fontFamily: 'var(--serif)', fontWeight: 600 }}>
+              {c.status}
+            </div>
+            <div className="muted" style={{ fontSize: '0.85rem' }}>
+              {c.note}
+            </div>
           </div>
+        ))}
+      </div>
+
+      <div className="split">
+        <section className="panel panel-pad">
+          <Camera size={22} color={green} />
+          <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
+            Security VMS
+          </h3>
+          <p className="panel-sub">
+            Cameras cover weighbridge, inbound/outbound gates, warehouses, and export staging. If a seal is
+            opened on site, security sees it and the load can be held.
+          </p>
+          <ul style={{ color: 'var(--muted)', lineHeight: 1.7, paddingLeft: '1.1rem', marginBottom: 0 }}>
+            <li>Live view + short replay</li>
+            <li>Alert when a camera goes offline</li>
+            <li>Link clip to the trip ID</li>
+          </ul>
         </section>
 
         <section className="panel panel-pad">
-          <Droplets size={22} color={green} />
+          <Truck size={22} color={green} />
           <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
-            Take oil before the number is written
+            Traffic control
           </h3>
           <p className="panel-sub">
-            If someone removes oil and the books are written afterward, the paper can look fine. A tank dip
-            morning and evening catches the gap — no weighbridge needed.
+            Trucks get a slot: arrive → weigh → load/seal → hold bay → exit. Stops pile-ups at the gate and
+            keeps export trucks moving.
           </p>
-          <div className="alert-box">
-            <div className="muted" style={{ fontSize: '0.75rem' }}>
-              LPFO · today’s tank check
-            </div>
-            <div className="mono" style={{ fontSize: '1.8rem', fontFamily: 'var(--serif)', color: '#c23b2e', fontWeight: 600 }}>
-              {oil.variancePct.toFixed(2)}% short
-            </div>
-            <p className="panel-sub" style={{ marginTop: 6 }}>
-              Start {oil.opening.toLocaleString()} + produced {oil.produced.toLocaleString()} − loaded{' '}
-              {oil.loaded.toLocaleString()} does not equal left {oil.closing.toLocaleString()} {oil.unit}
-            </p>
-          </div>
           <ul style={{ color: 'var(--muted)', lineHeight: 1.7, paddingLeft: '1.1rem', marginBottom: 0 }}>
-            <li>Dip the tank at start and end of shift (two people)</li>
-            <li>Loading must match the meter reading</li>
-            <li>Lock and seal tank outlets; put cameras on them</li>
-            <li>No jerry cans in the loading area</li>
+            <li>Inbound queue length</li>
+            <li>Holding bay release</li>
+            <li>No exit without weigh ticket + seal</li>
           </ul>
         </section>
       </div>
 
-      <section className="panel panel-pad">
-        <h3 className="panel-title">Morning checklist</h3>
-        <div className="port-grid" style={{ marginTop: '1rem' }}>
-          <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Camera size={18} color={green} />
-            <div>
-              <strong>Did anything leave the fence uncounted?</strong>
-              <p className="panel-sub">Cameras, clear strip, exit checks.</p>
-            </div>
-          </article>
-          <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Droplets size={18} color={green} />
-            <div>
-              <strong>Does oil in the tank match the books?</strong>
-              <p className="panel-sub">Finish the daily check before the next shift.</p>
-            </div>
-          </article>
-          <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Search size={18} color={green} />
-            <div>
-              <strong>Which loads have payment paused?</strong>
-              <p className="panel-sub">Broken seals, silent trackers, stock gaps.</p>
-            </div>
-          </article>
-          <article style={{ display: 'flex', gap: '0.75rem' }}>
-            <Fence size={18} color={green} />
-            <div>
-              <strong>Are contractors on the same rules?</strong>
-              <p className="panel-sub">No working tracker / no seal = no load.</p>
-            </div>
-          </article>
-        </div>
+      <section className="panel panel-pad" style={{ marginTop: '1rem' }}>
+        <Scale size={22} color={green} />
+        <h3 className="panel-title" style={{ marginTop: '0.75rem' }}>
+          Weighbridge (on site)
+        </h3>
+        <p className="panel-sub">
+          Existing bridge feeds each trip: gross, tare, net. Quantity mismatches raise an alert before the
+          truck leaves.
+        </p>
       </section>
     </main>
   )
