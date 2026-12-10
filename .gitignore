@@ -34,3 +34,4 @@ docs/
 *.pdf
 *.html
 !demo/index.html
+!app/index.html
