@@ -1,105 +1,123 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Camera, Scale, ShieldCheck, Truck } from 'lucide-react'
-import { measureGuide, products } from '../data'
+import { ArrowRight, Fingerprint, ShieldAlert, TrafficCone, Scale } from 'lucide-react'
+import type { DepartmentSitrep } from '../data'
 
-export default function Overview() {
+interface Props {
+  siteName: string
+  sitreps: DepartmentSitrep[]
+}
+
+const modules = [
+  {
+    to: '/vms',
+    icon: Fingerprint,
+    tag: 'Module 1',
+    title: 'VMS & Biometric Gate',
+    text: 'Online slot pre-registration, NIMC NIN live facial match, and <2s local biometric fast-track for repeat contractors.',
+  },
+  {
+    to: '/security',
+    icon: ShieldAlert,
+    tag: 'Module 2',
+    title: 'Guard Audit, SITREP & Perimeter',
+    text: 'Segregated guard attendance vs. vendor invoices, Floor Stop-Work toggles, and <10s fence-tripping PTZ camera slew.',
+  },
+  {
+    to: '/atc',
+    icon: TrafficCone,
+    tag: 'Module 3',
+    title: 'Yard ATC & MD Algorithm',
+    text: 'Off-site staging (Okiiri), Red/Amber/Green clearances, 30s timing auto-reordering, and multi-depot consignment splits.',
+  },
+  {
+    to: '/weighbridge',
+    icon: Scale,
+    tag: 'Module 4',
+    title: 'Automated Weighbridge IoT',
+    text: 'RS232/Modbus 5Hz scale capture, HMAC-SHA256 weight lock, ANPR snapshot, offline SQLite queue, and ±0.5% variance audit.',
+  },
+]
+
+export default function Overview({ siteName, sitreps }: Props) {
+  const stopCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
+
   return (
     <main className="page">
       <section className="hero-panel">
         <div>
           <h2 className="display">
-            Watch the yard. <em>Count every load.</em>
+            One platform. <em>Zero blind spots.</em>
           </h2>
           <p className="lede">
-            xyzgreenlunardemo helps XYZ move cooking oil, noodles, seasoning cubes, soya beans, and shea
-            butter for export — with security cameras, traffic control, and weighbridge quantity checks.
+            Integrated Industrial Logistics, Yard ATC &amp; Perimeter Security (IIL-PSP) for{' '}
+            <strong>{siteName}</strong> — covering palm/cooking oil, shea butter, grains, noodles,
+            seasoning cubes, and PKC exports.
           </p>
           <div className="cta-row">
-            <Link className="btn btn-primary" to="/dashboard">
-              View today <ArrowRight size={16} />
+            <Link className="btn btn-primary" to="/atc">
+              Open Yard ATC <ArrowRight size={16} />
             </Link>
-            <Link className="btn btn-ghost" to="/port">
-              Open security
+            <Link className="btn btn-ghost" to="/vms">
+              Launch VMS Gate
             </Link>
           </div>
-          <p className="muted" style={{ marginTop: '1.1rem', fontSize: '0.92rem' }}>
-            Products: {products.join(' · ')}
-          </p>
         </div>
 
         <aside className="panel panel-pad">
-          <p className="panel-title">What the system covers</p>
-          <ul style={{ margin: '0.85rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.8 }}>
+          <p className="panel-title">Live Enterprise Health</p>
+          <ul style={{ margin: '0.8rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.8 }}>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Security (VMS)</strong> — cameras on gates, yards, and load bays
+              <strong style={{ color: 'var(--text)' }}>Weighbridge:</strong> 100% auto-captured · 0 manual edits
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Traffic control</strong> — who enters, waits, and leaves
+              <strong style={{ color: 'var(--text)' }}>Public Road Queue:</strong> −92% via Okiiri staging
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Quantity</strong> — weighbridge ticket on every load
+              <strong style={{ color: 'var(--text)' }}>Guard Audit:</strong> 160 / 200 billed guards verified
+            </li>
+            <li>
+              <strong style={{ color: 'var(--text)' }}>Floor SITREP:</strong>{' '}
+              {stopCount === 0 ? 'All lines OPERATIONAL' : `${stopCount} line(s) on STOP WORK`}
             </li>
           </ul>
         </aside>
       </section>
 
-      <div className="port-grid" style={{ marginBottom: '1.25rem' }}>
-        <article className="panel panel-pad">
-          <Camera size={20} color="#1f7a4d" />
-          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
-            Security VMS
-          </h3>
-          <p className="panel-sub">See gates, warehouses, and export staging. Alerts when a camera drops or a seal is opened on camera.</p>
-        </article>
-        <article className="panel panel-pad">
-          <Truck size={20} color="#1f7a4d" />
-          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
-            Traffic control
-          </h3>
-          <p className="panel-sub">Manage inbound queues, holding bays, and outbound slots so trucks don’t clog the yard.</p>
-        </article>
-        <article className="panel panel-pad">
-          <Scale size={20} color="#1f7a4d" />
-          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
-            Monitor quantity
-          </h3>
-          <p className="panel-sub">Every truck hits the weighbridge. Net weight is locked to the trip before the gate opens.</p>
-        </article>
-        <article className="panel panel-pad">
-          <ShieldCheck size={20} color="#1f7a4d" />
-          <h3 className="panel-title" style={{ marginTop: '0.65rem' }}>
-            Weighbridge
-          </h3>
-          <p className="panel-sub">Already on site. The app pulls the ticket (gross / tare / net) into each load record.</p>
-        </article>
+      <div className="kpi-grid">
+        <div className="kpi">
+          <div className="label">Gate Clearance (Repeat)</div>
+          <div className="value mono">1.2s</div>
+          <div className="hint">Local pgvector cache (&lt;2s target)</div>
+        </div>
+        <div className="kpi">
+          <div className="label">Bay Turnaround</div>
+          <div className="value mono">+28%</div>
+          <div className="hint">Dynamic timing reordering</div>
+        </div>
+        <div className="kpi">
+          <div className="label">Guard Overbilling Caught</div>
+          <div className="value mono">₦4.8M</div>
+          <div className="hint">Monthly vendor invoice gap</div>
+        </div>
+        <div className="kpi">
+          <div className="label">Fence Breach Response</div>
+          <div className="value mono">4.2s</div>
+          <div className="hint">Sensor → Map + ONVIF PTZ</div>
+        </div>
       </div>
 
-      <section className="panel">
-        <div className="panel-pad">
-          <h3 className="panel-title">Quantity by product</h3>
-          <p className="panel-sub">Simple rule: no weigh ticket, no exit.</p>
-        </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>How we count</th>
-                <th>Detail</th>
-              </tr>
-            </thead>
-            <tbody>
-              {measureGuide.map((m) => (
-                <tr key={m.product}>
-                  <td>{m.product}</td>
-                  <td>{m.method}</td>
-                  <td className="muted">{m.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className="port-grid">
+        {modules.map(({ to, icon: Icon, tag, title, text }) => (
+          <Link key={to} to={to} className="panel panel-pad" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <Icon size={20} color="#1f7a4d" />
+              <span className="badge delivered">{tag}</span>
+            </div>
+            <h3 className="panel-title">{title}</h3>
+            <p className="panel-sub">{text}</p>
+          </Link>
+        ))}
+      </div>
     </main>
   )
 }

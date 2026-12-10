@@ -1,265 +1,319 @@
-export type Severity = 'critical' | 'high' | 'medium'
-export type TripStatus = 'loading' | 'in_transit' | 'delivered' | 'held'
+export type SiteId = 'lagos' | 'ibadan1' | 'ibadan2' | 'okiiri' | 'crossriver'
 
-export interface Alert {
-  id: string
-  severity: Severity
-  title: string
-  detail: string
-  tripId: string
-  ago: string
-  plain: string
+export interface Site {
+  id: SiteId
+  name: string
+  type: string
 }
 
-export interface TripEvent {
+export const sites: Site[] = [
+  { id: 'lagos', name: 'Lagos Processing Complex', type: 'Main Factory' },
+  { id: 'okiiri', name: 'Okiiri Staging Yard', type: 'Off-Site Staging' },
+  { id: 'ibadan1', name: 'Ibadan Depot 1', type: 'Storage Depot' },
+  { id: 'ibadan2', name: 'Ibadan Depot 2', type: 'Storage Depot' },
+  { id: 'crossriver', name: 'Cross River Plantations (5)', type: '2,000+ Ha Estates' },
+]
+
+// Module 1: VMS & Biometric Gate
+export interface VisitorRecord {
   id: string
-  at: string
-  label: string
-  detail: string
-  kind: 'ok' | 'warn' | 'bad' | 'info'
+  bookingRef: string
+  name: string
+  company: string
+  ninHash: string
+  host: string
+  zone: string
+  slot: string
+  type: 'First-Time (NIMC)' | 'Repeat (Local Cache)'
+  matchScore: number
+  clearanceTime: string
+  status: 'CLEARED' | 'PENDING_HOST' | 'OVERSTAY' | 'CHECKED_OUT'
+  lastCheckpoint: string
 }
 
-export interface Trip {
-  id: string
-  product: string
-  vehicle: string
-  driver: string
-  fleet: 'owned' | 'contractor'
-  origin: string
-  destination: string
-  status: TripStatus
-  qtyLabel: string
-  qtyValue: string
-  measureHow: string
-  sealNo: string
-  mismatch?: string
-  progress: number
-  events: TripEvent[]
-  trail: { x: number; y: number }[]
-}
+export const initialVisitors: VisitorRecord[] = [
+  {
+    id: 'V-101',
+    bookingRef: 'VMS-8841',
+    name: 'Adebayo Ogunleye',
+    company: 'Apex Haulage Ltd',
+    ninHash: 'sha256:9f84...2c1a',
+    host: 'S. Balogun (Logistics)',
+    zone: 'Loading Bay B',
+    slot: '08:00 – 11:00',
+    type: 'Repeat (Local Cache)',
+    matchScore: 94.2,
+    clearanceTime: '1.1s',
+    status: 'CLEARED',
+    lastCheckpoint: 'Main Gate → Bay B',
+  },
+  {
+    id: 'V-102',
+    bookingRef: 'VMS-8842',
+    name: 'Ngozi Eze',
+    company: 'GreenField Agro Export',
+    ninHash: 'sha256:3b12...7e90',
+    host: 'M. Danjuma (Export)',
+    zone: 'Shea Pack House',
+    slot: '09:00 – 12:00',
+    type: 'First-Time (NIMC)',
+    matchScore: 89.6,
+    clearanceTime: '3.4s',
+    status: 'CLEARED',
+    lastCheckpoint: 'Main Gate → Pack House',
+  },
+  {
+    id: 'V-103',
+    bookingRef: 'VMS-8845',
+    name: 'Kelechi Okafor',
+    company: 'VoltTech Maintenance',
+    ninHash: 'sha256:7d41...1a04',
+    host: 'I. Garba (Engineering)',
+    zone: 'Conveyor Line 2',
+    slot: '07:00 – 10:00',
+    type: 'Repeat (Local Cache)',
+    matchScore: 91.8,
+    clearanceTime: '1.4s',
+    status: 'OVERSTAY',
+    lastCheckpoint: 'Locker Checkpoint (42m over)',
+  },
+  {
+    id: 'V-104',
+    bookingRef: 'VMS-8849',
+    name: 'Sadiq Abdullahi',
+    company: 'Walk-in Supplier',
+    ninHash: 'Pending NIMC',
+    host: 'T. Adeyemi (Procurement)',
+    zone: 'Procurement Office',
+    slot: 'Walk-in Request',
+    type: 'First-Time (NIMC)',
+    matchScore: 0,
+    clearanceTime: '—',
+    status: 'PENDING_HOST',
+    lastCheckpoint: 'Gate Kiosk 1',
+  },
+]
 
-export interface StockRow {
-  product: string
-  opening: number
-  produced: number
-  loaded: number
-  closing: number
-  unit: string
+// Module 2: Guard Auditing, SITREP & Fence-Tripping
+export interface GuardVendorAudit {
+  vendor: string
+  zone: string
+  contracted: number
+  verified: number
   variancePct: number
+  monthlyOverbillNgn: number
 }
 
-export const products = [
-  'Cooking oil',
-  'Noodles',
-  'Seasoning cubes',
-  'Soya beans',
-  'Shea butter (export)',
-]
-
-export const alerts: Alert[] = [
+export const guardAudits: GuardVendorAudit[] = [
   {
-    id: 'A-1042',
-    severity: 'critical',
-    title: 'Seal opened before export gate',
-    plain: 'Shea butter truck seal was broken on site — load held.',
-    detail: 'XYZ-T-18 · seal SL-88421 · VMS camera 4',
-    tripId: 'TRP-2408',
-    ago: '6 min ago',
+    vendor: 'ShieldWatch Security',
+    zone: 'Lagos Main & Perimeter',
+    contracted: 120,
+    verified: 86,
+    variancePct: -28.3,
+    monthlyOverbillNgn: 4080000,
   },
   {
-    id: 'A-1041',
-    severity: 'high',
-    title: 'Weighbridge quantity mismatch',
-    plain: 'Cooking oil left lighter than booked after weigh-out.',
-    detail: 'Ticket WB-5521 · gap over tolerance',
-    tripId: 'STOCK-QTY',
-    ago: '22 min ago',
-  },
-  {
-    id: 'A-1039',
-    severity: 'high',
-    title: 'Gate queue backlog',
-    plain: 'Too many trucks at inbound — traffic control alert.',
-    detail: 'Inbound lane · 11 trucks waiting',
-    tripId: 'TRAFFIC',
-    ago: '41 min ago',
-  },
-  {
-    id: 'A-1037',
-    severity: 'medium',
-    title: 'Camera offline',
-    plain: 'VMS camera on warehouse B is not recording.',
-    detail: 'Cam-07 · Security desk notified',
-    tripId: 'VMS',
-    ago: '1 hr ago',
+    vendor: 'IronGate Guards Ltd',
+    zone: 'Okiiri & Ibadan Depots',
+    contracted: 80,
+    verified: 74,
+    variancePct: -7.5,
+    monthlyOverbillNgn: 720000,
   },
 ]
 
-export const trips: Trip[] = [
+export interface DutyPost {
+  id: string
+  name: string
+  guard: string
+  lastCheck: string
+  method: 'NFC + GPS' | 'Biometric'
+  status: 'ACTIVE' | 'POST_UNATTENDED'
+}
+
+export const dutyPosts: DutyPost[] = [
+  { id: 'DP-01', name: 'North Perimeter Tower', guard: 'Cpl. Musa K.', lastCheck: '3 min ago', method: 'NFC + GPS', status: 'ACTIVE' },
+  { id: 'DP-02', name: 'Export Loading Fence', guard: 'Sgt. Sunday O.', lastCheck: '14 min ago', method: 'NFC + GPS', status: 'POST_UNATTENDED' },
+  { id: 'DP-03', name: 'Main Gate Kiosk', guard: 'A. Lawal', lastCheck: '1 min ago', method: 'Biometric', status: 'ACTIVE' },
+  { id: 'DP-04', name: 'Oil Tank Farm Gate', guard: 'E. Bassey', lastCheck: '5 min ago', method: 'NFC + GPS', status: 'ACTIVE' },
+]
+
+export interface DepartmentSitrep {
+  id: string
+  name: string
+  productLine: string
+  status: 'OPERATIONAL' | 'STOP_WORK'
+  reason?: string
+  eta?: string
+}
+
+export const initialSitreps: DepartmentSitrep[] = [
+  { id: 'DEP-1', name: 'Oil Refining & Tank Bay', productLine: 'Cooking Oil / Palm Oil', status: 'OPERATIONAL' },
+  { id: 'DEP-2', name: 'Conveyor Line 2 (Noodles & Cubes)', productLine: 'Noodles / Seasoning', status: 'OPERATIONAL' },
+  { id: 'DEP-3', name: 'Silo & Grain Intake', productLine: 'Soya Beans / Grains', status: 'OPERATIONAL' },
+  { id: 'DEP-4', name: 'Shea & PKC Export Pack House', productLine: 'Shea Butter / PKC', status: 'OPERATIONAL' },
+]
+
+export interface FenceSector {
+  id: string
+  label: string
+  camera: string
+  x: number
+  y: number
+}
+
+export const fenceSectors: FenceSector[] = [
+  { id: 'SEC-1', label: 'Sector 1 · North Wall', camera: 'PTZ-CAM-01', x: 18, y: 18 },
+  { id: 'SEC-2', label: 'Sector 2 · Oil Tank Fence', camera: 'PTZ-CAM-04', x: 78, y: 20 },
+  { id: 'SEC-3', label: 'Sector 3 · Export Canal', camera: 'PTZ-CAM-07', x: 82, y: 74 },
+  { id: 'SEC-4', label: 'Sector 4 · Warehouse Back', camera: 'PTZ-CAM-09', x: 22, y: 76 },
+]
+
+// Module 3: Yard ATC & MD Operations Algorithm
+export type SupplierTier = 'INTERNAL_DEPOT' | 'CONTRACT_SUPPLIER' | 'SPOT_SUPPLIER'
+export type TrafficLight = 'GREEN' | 'AMBER' | 'RED'
+
+export interface AtcTruck {
+  id: string
+  plate: string
+  driver: string
+  product: string
+  tier: SupplierTier
+  slotTime: string
+  location: string
+  light: TrafficLight
+  etaMin: number
+  delayed?: boolean
+  promoted?: boolean
+  consignmentId?: string
+}
+
+export const initialAtcQueue: AtcTruck[] = [
   {
-    id: 'TRP-2408',
-    product: 'Shea butter (export)',
-    vehicle: 'XYZ-T-18',
+    id: 'ATC-01',
+    plate: 'LND-482-XA',
     driver: 'Chidi Okonkwo',
-    fleet: 'owned',
-    origin: 'Pack house',
-    destination: 'Export gate / port',
-    status: 'held',
-    qtyLabel: 'Weighbridge net',
-    qtyValue: '18.4 t',
-    measureHow: 'Weighbridge ticket WB-5521',
-    sealNo: 'SL-88421',
-    progress: 55,
-    trail: [
-      { x: 12, y: 78 },
-      { x: 28, y: 68 },
-      { x: 44, y: 58 },
-      { x: 58, y: 48 },
-      { x: 64, y: 36 },
-    ],
-    events: [
-      { id: 'e1', at: '06:12', label: 'Weighed out', detail: 'Net 18.4 t · ticket WB-5521', kind: 'ok' },
-      { id: 'e2', at: '06:18', label: 'Seal locked', detail: 'SL-88421 · photo saved', kind: 'ok' },
-      { id: 'e3', at: '06:40', label: 'Traffic cleared', detail: 'Released from holding bay', kind: 'info' },
-      { id: 'e4', at: '07:51', label: 'Seal opened', detail: 'Seen on VMS cam 4 · load held', kind: 'bad' },
-    ],
+    product: 'Shea Butter (Export)',
+    tier: 'INTERNAL_DEPOT',
+    slotTime: '09:00',
+    location: 'Gate Buffer Lane',
+    light: 'GREEN',
+    etaMin: 0,
+    consignmentId: 'CON-209',
   },
   {
-    id: 'TRP-2407',
-    product: 'Noodles',
-    vehicle: 'ABC-771',
+    id: 'ATC-02',
+    plate: 'KJA-901-BZ',
     driver: 'Ibrahim Musa',
-    fleet: 'contractor',
-    origin: 'Warehouse A',
-    destination: 'Distributor hub',
-    status: 'in_transit',
-    qtyLabel: 'Weighbridge net',
-    qtyValue: '12.6 t',
-    measureHow: 'Weighbridge + carton count',
-    sealNo: 'SL-88419',
-    progress: 44,
-    trail: [
-      { x: 14, y: 72 },
-      { x: 28, y: 68 },
-      { x: 40, y: 60 },
-      { x: 52, y: 58 },
-    ],
-    events: [
-      { id: 'e1', at: '07:02', label: 'Weighed out', detail: 'Net 12.6 t', kind: 'ok' },
-      { id: 'e2', at: '07:09', label: 'Seal locked', detail: 'SL-88419', kind: 'ok' },
-      { id: 'e3', at: '07:15', label: 'Gate exit', detail: 'Outbound lane clear', kind: 'ok' },
-      { id: 'e4', at: '08:20', label: 'On the road', detail: 'Tracker live', kind: 'info' },
-    ],
+    product: 'Soya Beans',
+    tier: 'SPOT_SUPPLIER',
+    slotTime: '09:15',
+    location: 'En Route (22m away)',
+    light: 'AMBER',
+    etaMin: 22,
   },
   {
-    id: 'TRP-2406',
-    product: 'Seasoning cubes',
-    vehicle: 'XYZ-F-12',
+    id: 'ATC-03',
+    plate: 'APP-317-KL',
     driver: 'Tunde Adeyemi',
-    fleet: 'owned',
-    origin: 'Warehouse B',
-    destination: 'City depot',
-    status: 'delivered',
-    qtyLabel: 'Weighbridge net',
-    qtyValue: '9.8 t',
-    measureHow: 'Weighbridge ticket',
-    sealNo: 'SL-88411',
-    mismatch: 'Within allowed gap',
-    progress: 100,
-    trail: [
-      { x: 10, y: 75 },
-      { x: 30, y: 65 },
-      { x: 55, y: 50 },
-      { x: 78, y: 42 },
-      { x: 88, y: 38 },
-    ],
-    events: [
-      { id: 'e1', at: '05:40', label: 'Weighed out', detail: 'Net 9.8 t', kind: 'ok' },
-      { id: 'e2', at: '05:48', label: 'Seal locked', detail: 'SL-88411', kind: 'ok' },
-      { id: 'e3', at: '07:55', label: 'Customer confirmed', detail: 'Phone code + photo', kind: 'ok' },
-      { id: 'e4', at: '08:01', label: 'Trip closed', detail: 'Quantity OK', kind: 'ok' },
-    ],
+    product: 'Cooking Oil (Crude)',
+    tier: 'CONTRACT_SUPPLIER',
+    slotTime: '09:30',
+    location: 'Okiiri Staging Yard (Checked In)',
+    light: 'AMBER',
+    etaMin: 0,
   },
   {
-    id: 'TRP-2405',
-    product: 'Cooking oil',
-    vehicle: 'ABC-492',
+    id: 'ATC-04',
+    plate: 'BDG-612-TT',
     driver: 'Emeka Nwosu',
-    fleet: 'contractor',
-    origin: 'Oil bay',
-    destination: 'Regional store',
-    status: 'in_transit',
-    qtyLabel: 'Weighbridge net',
-    qtyValue: '21.2 t',
-    measureHow: 'Weighbridge ticket WB-5510',
-    sealNo: 'SL-88408',
-    progress: 38,
-    trail: [
-      { x: 18, y: 70 },
-      { x: 32, y: 62 },
-      { x: 45, y: 58 },
-    ],
-    events: [
-      { id: 'e1', at: '04:55', label: 'Weighed out', detail: 'Net 21.2 t', kind: 'ok' },
-      { id: 'e2', at: '05:02', label: 'Seal locked', detail: 'SL-88408', kind: 'ok' },
-      { id: 'e3', at: '05:10', label: 'Gate exit', detail: 'Traffic slot 05:05', kind: 'ok' },
-      { id: 'e4', at: '07:22', label: 'Quantity watch', detail: 'Booked vs weighed — under review', kind: 'warn' },
-    ],
+    product: 'Palm Kernel Cake (PKC)',
+    tier: 'INTERNAL_DEPOT',
+    slotTime: '10:00',
+    location: 'Okiiri Staging Yard (Checked In)',
+    light: 'RED',
+    etaMin: 0,
+    consignmentId: 'CON-209',
   },
   {
-    id: 'TRP-2403',
-    product: 'Soya beans',
-    vehicle: 'XYZ-F-07',
+    id: 'ATC-05',
+    plate: 'EKY-204-MN',
     driver: 'Yusuf Bello',
-    fleet: 'owned',
-    origin: 'Silo yard',
-    destination: 'Export staging',
-    status: 'in_transit',
-    qtyLabel: 'Weighbridge net',
-    qtyValue: '30.1 t',
-    measureHow: 'Weighbridge ticket',
-    sealNo: 'SL-88399',
-    progress: 51,
-    trail: [
-      { x: 16, y: 74 },
-      { x: 26, y: 66 },
-      { x: 38, y: 60 },
-      { x: 50, y: 54 },
-      { x: 56, y: 52 },
-    ],
-    events: [
-      { id: 'e1', at: '06:30', label: 'Weighed out', detail: 'Net 30.1 t', kind: 'ok' },
-      { id: 'e2', at: '06:38', label: 'Seal locked', detail: 'SL-88399', kind: 'ok' },
-      { id: 'e3', at: '07:45', label: 'Holding bay', detail: 'Waiting outbound traffic slot', kind: 'info' },
-    ],
+    product: 'Noodles / Seasoning',
+    tier: 'CONTRACT_SUPPLIER',
+    slotTime: '10:30',
+    location: 'Okiiri Staging Yard (Checked In)',
+    light: 'RED',
+    etaMin: 0,
   },
 ]
 
-export const stock: StockRow[] = [
-  { product: 'Cooking oil', opening: 420, produced: 85, loaded: 112, closing: 390, unit: 't', variancePct: -0.72 },
-  { product: 'Noodles', opening: 18400, produced: 6200, loaded: 7100, closing: 17480, unit: 'ctns', variancePct: -0.11 },
-  { product: 'Seasoning cubes', opening: 9600, produced: 2100, loaded: 2400, closing: 9280, unit: 'ctns', variancePct: -0.21 },
-  { product: 'Soya beans', opening: 2400, produced: 680, loaded: 920, closing: 2155, unit: 't', variancePct: -0.23 },
-  { product: 'Shea butter', opening: 310, produced: 40, loaded: 55, closing: 292, unit: 't', variancePct: -0.95 },
-]
+// Module 4: Tamper-Proof Automated Weighbridge IoT
+export interface WeighReading {
+  ticketNo: string
+  plate: string
+  product: string
+  direction: 'INBOUND' | 'OUTBOUND'
+  pass1Kg: number
+  pass2Kg: number
+  netKg: number
+  waybillKg: number
+  variancePct: number
+  hmac: string
+  cameraSnap: string
+  syncState: 'CLOUD_SYNCED' | 'EDGE_SQLITE_QUEUED'
+  flagged: boolean
+  time: string
+}
 
-export const kpis = [
-  { label: 'Trucks on site / road', value: '18', hint: '6 owned · 12 contractor' },
-  { label: 'Open alerts', value: '4', hint: '1 load held' },
-  { label: 'Weigh tickets today', value: '47', hint: 'All linked to trips' },
-  { label: 'Cameras online', value: '23/24', hint: '1 VMS offline' },
-]
-
-export const securityChecks = [
-  { title: 'VMS cameras', status: '23/24', note: 'Warehouse B cam offline' },
-  { title: 'Gate traffic', status: 'Busy', note: '11 trucks in inbound queue' },
-  { title: 'Weighbridge', status: 'Online', note: 'Last ticket 2 min ago' },
-  { title: 'Export lane', status: 'Open', note: 'Seal + weight required' },
-]
-
-export const measureGuide = [
-  { product: 'Cooking oil', method: 'Weighbridge', note: 'Gross / tare / net ticket' },
-  { product: 'Noodles & cubes', method: 'Weighbridge + carton count', note: 'Ticket linked to load photos' },
-  { product: 'Soya beans', method: 'Weighbridge', note: 'Net tonnes per trip' },
-  { product: 'Shea butter (export)', method: 'Weighbridge + seal', note: 'Export gate checks both' },
+export const initialWeighReadings: WeighReading[] = [
+  {
+    ticketNo: 'WB-9041',
+    plate: 'LND-482-XA',
+    product: 'Shea Butter (Export)',
+    direction: 'OUTBOUND',
+    pass1Kg: 14200,
+    pass2Kg: 32600,
+    netKg: 18400,
+    waybillKg: 18450,
+    variancePct: -0.27,
+    hmac: 'hmac:a8f2...91d0',
+    cameraSnap: 'ANPR + Overhead OK',
+    syncState: 'CLOUD_SYNCED',
+    flagged: false,
+    time: '08:14',
+  },
+  {
+    ticketNo: 'WB-9042',
+    plate: 'APP-317-KL',
+    product: 'Cooking Oil (Crude)',
+    direction: 'INBOUND',
+    pass1Kg: 42800,
+    pass2Kg: 15100,
+    netKg: 27700,
+    waybillKg: 28400,
+    variancePct: -2.46,
+    hmac: 'hmac:7c1e...4b22',
+    cameraSnap: 'ANPR + Overhead OK',
+    syncState: 'CLOUD_SYNCED',
+    flagged: true,
+    time: '08:42',
+  },
+  {
+    ticketNo: 'WB-9043',
+    plate: 'KJA-901-BZ',
+    product: 'Soya Beans',
+    direction: 'INBOUND',
+    pass1Kg: 44100,
+    pass2Kg: 14000,
+    netKg: 30100,
+    waybillKg: 30000,
+    variancePct: 0.33,
+    hmac: 'hmac:3d99...e104',
+    cameraSnap: 'ANPR + Overhead OK',
+    syncState: 'EDGE_SQLITE_QUEUED',
+    flagged: false,
+    time: '09:05',
+  },
 ]
