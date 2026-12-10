@@ -1,122 +1,259 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Fingerprint, ShieldAlert, TrafficCone, Scale } from 'lucide-react'
-import type { DepartmentSitrep } from '../data'
+import {
+  ArrowUpRight,
+  Fingerprint,
+  Scale,
+  ShieldAlert,
+  TrafficCone,
+  AlertTriangle,
+  CheckCircle2,
+} from 'lucide-react'
+import {
+  guardAudits,
+  initialAtcQueue,
+  initialWeighReadings,
+  type DepartmentSitrep,
+} from '../data'
 
 interface Props {
   siteName: string
   sitreps: DepartmentSitrep[]
 }
 
-const modules = [
-  {
-    to: '/vms',
-    icon: Fingerprint,
-    tag: 'Module 1',
-    title: 'VMS & Biometric Gate',
-    text: 'Online slot pre-registration, NIMC NIN live facial match, and <2s local biometric fast-track for repeat contractors.',
-  },
-  {
-    to: '/security',
-    icon: ShieldAlert,
-    tag: 'Module 2',
-    title: 'Guard Audit, SITREP & Perimeter',
-    text: 'Segregated guard attendance vs. vendor invoices, Floor Stop-Work toggles, and <10s fence-tripping PTZ camera slew.',
-  },
-  {
-    to: '/atc',
-    icon: TrafficCone,
-    tag: 'Module 3',
-    title: 'Yard ATC & MD Algorithm',
-    text: 'Off-site staging (Okiiri), Red/Amber/Green clearances, 30s timing auto-reordering, and multi-depot consignment splits.',
-  },
-  {
-    to: '/weighbridge',
-    icon: Scale,
-    tag: 'Module 4',
-    title: 'Automated Weighbridge IoT',
-    text: 'RS232/Modbus 5Hz scale capture, HMAC-SHA256 weight lock, ANPR snapshot, offline SQLite queue, and ±0.5% variance audit.',
-  },
-]
-
 export default function Overview({ siteName, sitreps }: Props) {
   const stopCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
+  const greenTrucks = initialAtcQueue.filter((t) => t.light === 'GREEN').length
+  const totalBilled = guardAudits.reduce((sum, g) => sum + g.contracted, 0)
+  const totalVerified = guardAudits.reduce((sum, g) => sum + g.verified, 0)
+  const varianceFlags = initialWeighReadings.filter((w) => Math.abs(w.variancePct) > 0.5).length
 
   return (
     <main className="page">
-      <section className="hero-panel">
+      <div className="page-header">
         <div>
-          <h2 className="display">
-            One platform. <em>Zero blind spots.</em>
-          </h2>
-          <p className="lede">
-            Integrated Industrial Logistics, Yard ATC &amp; Perimeter Security (IIL-PSP) for{' '}
-            <strong>{siteName}</strong> — covering palm/cooking oil, shea butter, grains, noodles,
-            seasoning cubes, and PKC exports.
+          <h2 className="page-title">Command Overview · {siteName}</h2>
+          <p className="page-sub">
+            Real-time yard dispatch, biometric gate access, weighbridge telemetry, and floor SITREP
           </p>
-          <div className="cta-row">
-            <Link className="btn btn-primary" to="/atc">
-              Open Yard ATC <ArrowRight size={16} />
-            </Link>
-            <Link className="btn btn-ghost" to="/vms">
-              Launch VMS Gate
-            </Link>
-          </div>
         </div>
-
-        <aside className="panel panel-pad">
-          <p className="panel-title">Live Enterprise Health</p>
-          <ul style={{ margin: '0.8rem 0 0', paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.8 }}>
-            <li>
-              <strong style={{ color: 'var(--text)' }}>Weighbridge:</strong> 100% auto-captured · 0 manual edits
-            </li>
-            <li>
-              <strong style={{ color: 'var(--text)' }}>Public Road Queue:</strong> −92% via Okiiri staging
-            </li>
-            <li>
-              <strong style={{ color: 'var(--text)' }}>Guard Audit:</strong> 160 / 200 billed guards verified
-            </li>
-            <li>
-              <strong style={{ color: 'var(--text)' }}>Floor SITREP:</strong>{' '}
-              {stopCount === 0 ? 'All lines OPERATIONAL' : `${stopCount} line(s) on STOP WORK`}
-            </li>
-          </ul>
-        </aside>
-      </section>
-
-      <div className="kpi-grid">
-        <div className="kpi">
-          <div className="label">Gate Clearance (Repeat)</div>
-          <div className="value mono">1.2s</div>
-          <div className="hint">Local pgvector cache (&lt;2s target)</div>
-        </div>
-        <div className="kpi">
-          <div className="label">Bay Turnaround</div>
-          <div className="value mono">+28%</div>
-          <div className="hint">Dynamic timing reordering</div>
-        </div>
-        <div className="kpi">
-          <div className="label">Guard Overbilling Caught</div>
-          <div className="value mono">₦4.8M</div>
-          <div className="hint">Monthly vendor invoice gap</div>
-        </div>
-        <div className="kpi">
-          <div className="label">Fence Breach Response</div>
-          <div className="value mono">4.2s</div>
-          <div className="hint">Sensor → Map + ONVIF PTZ</div>
+        <div className="header-actions">
+          <Link className="btn btn-ghost" to="/vms">
+            <Fingerprint size={15} /> Register Visitor
+          </Link>
+          <Link className="btn btn-primary" to="/atc">
+            <TrafficCone size={15} /> Open Yard ATC
+          </Link>
         </div>
       </div>
 
-      <div className="port-grid">
-        {modules.map(({ to, icon: Icon, tag, title, text }) => (
-          <Link key={to} to={to} className="panel panel-pad" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Icon size={20} color="#1f7a4d" />
-              <span className="badge delivered">{tag}</span>
+      {stopCount > 0 && (
+        <div className="alert-box">
+          <AlertTriangle size={16} />
+          <span>
+            <strong>{stopCount} production line(s) on STOP WORK.</strong> Inbound Yard ATC
+            clearances for affected product lines are automatically held at Okiiri staging.
+          </span>
+        </div>
+      )}
+
+      <div className="kpi-grid">
+        <div className="kpi">
+          <div className="kpi-top">
+            <span className="label">Active Yard Queue</span>
+            <TrafficCone size={16} color="#059669" />
+          </div>
+          <div className="value mono">{initialAtcQueue.length} trucks</div>
+          <div className="hint">{greenTrucks} cleared GREEN · Okiiri staging active</div>
+        </div>
+
+        <div className="kpi">
+          <div className="kpi-top">
+            <span className="label">Gate Clearance (Repeat)</span>
+            <Fingerprint size={16} color="#059669" />
+          </div>
+          <div className="value mono">1.2s</div>
+          <div className="hint">Local pgvector cache (&lt;2s SLA)</div>
+        </div>
+
+        <div className="kpi">
+          <div className="kpi-top">
+            <span className="label">Weighbridge Audit</span>
+            <Scale size={16} color="#059669" />
+          </div>
+          <div className="value mono">
+            {initialWeighReadings.length - varianceFlags}/{initialWeighReadings.length} clean
+          </div>
+          <div className="hint">0 manual edits · HMAC-SHA256 locked</div>
+        </div>
+
+        <div className="kpi">
+          <div className="kpi-top">
+            <span className="label">Guard Attendance</span>
+            <ShieldAlert size={16} color="#d97706" />
+          </div>
+          <div className="value mono">
+            {totalVerified}/{totalBilled}
+          </div>
+          <div className="hint">{totalBilled - totalVerified} unverified vs. vendor invoice</div>
+        </div>
+      </div>
+
+      <div className="dashboard-grid">
+        <div className="dashboard-col">
+          <section className="panel">
+            <div className="panel-pad" style={{ paddingBottom: 10 }}>
+              <div className="panel-head" style={{ marginBottom: 0 }}>
+                <div>
+                  <h3 className="panel-title">Live Yard ATC Dispatch Queue</h3>
+                  <p className="panel-sub">Dynamic priority ranking &amp; traffic-light clearance</p>
+                </div>
+                <Link className="link-inline" to="/atc">
+                  Manage queue <ArrowUpRight size={14} />
+                </Link>
+              </div>
             </div>
-            <h3 className="panel-title">{title}</h3>
-            <p className="panel-sub">{text}</p>
-          </Link>
-        ))}
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Truck / Plate</th>
+                    <th>Supplier Tier</th>
+                    <th>Cargo</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {initialAtcQueue.slice(0, 5).map((truck) => (
+                    <tr key={truck.id}>
+                      <td>
+                        <strong className="mono">{truck.plate}</strong>
+                      </td>
+                      <td>{truck.tier.replace('_', ' ')}</td>
+                      <td>{truck.product}</td>
+                      <td>{truck.location}</td>
+                      <td>
+                        <span className={`light-pill ${truck.light}`}>{truck.light}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-pad" style={{ paddingBottom: 10 }}>
+              <div className="panel-head" style={{ marginBottom: 0 }}>
+                <div>
+                  <h3 className="panel-title">Recent Weighbridge Tickets</h3>
+                  <p className="panel-sub">Direct RS232/Modbus capture with ±0.5% variance check</p>
+                </div>
+                <Link className="link-inline" to="/weighbridge">
+                  Full ledger <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Plate</th>
+                    <th>Commodity</th>
+                    <th>Net (kg)</th>
+                    <th>Variance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {initialWeighReadings.map((row) => {
+                    const flagged = Math.abs(row.variancePct) > 0.5
+                    return (
+                      <tr key={row.ticketNo}>
+                        <td className="mono">{row.ticketNo}</td>
+                        <td className="mono">{row.plate}</td>
+                        <td>{row.product}</td>
+                        <td className="mono">{row.netKg.toLocaleString()}</td>
+                        <td>
+                          <span className={`badge ${flagged ? 'flagged' : 'delivered'}`}>
+                            {row.variancePct > 0 ? `+${row.variancePct}%` : `${row.variancePct}%`}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div className="dashboard-col">
+          <section className="panel panel-pad">
+            <div className="panel-head">
+              <div>
+                <h3 className="panel-title">Floor Department SITREP</h3>
+                <p className="panel-sub">Live plant readiness fed into Yard ATC</p>
+              </div>
+              <Link className="link-inline" to="/security">
+                Control <ArrowUpRight size={14} />
+              </Link>
+            </div>
+            <div className="sitrep-list">
+              {sitreps.map((d) => (
+                <div key={d.id} className="sitrep-row">
+                  <div>
+                    <strong>{d.name}</strong>
+                    <span>{d.productLine}</span>
+                  </div>
+                  <span
+                    className={`badge ${d.status === 'OPERATIONAL' ? 'delivered' : 'flagged'}`}
+                  >
+                    {d.status === 'OPERATIONAL' ? (
+                      <>
+                        <CheckCircle2 size={12} /> OPERATIONAL
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle size={12} /> STOP WORK
+                      </>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="panel panel-pad">
+            <div className="panel-head">
+              <div>
+                <h3 className="panel-title">Guard Vendor Reconciliation</h3>
+                <p className="panel-sub">Biometric shift logs vs. billed headcount</p>
+              </div>
+              <Link className="link-inline" to="/security">
+                Audit <ArrowUpRight size={14} />
+              </Link>
+            </div>
+            <div className="sitrep-list">
+              {guardAudits.map((g) => {
+                const shortfall = g.contracted - g.verified
+                return (
+                  <div key={g.vendor} className="sitrep-row">
+                    <div>
+                      <strong>{g.vendor}</strong>
+                      <span>
+                        {g.verified} verified of {g.contracted} contracted
+                      </span>
+                    </div>
+                    <span className={`badge ${shortfall > 0 ? 'warn' : 'delivered'}`}>
+                      {shortfall > 0 ? `-${shortfall} gap` : 'Matched'}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        </div>
       </div>
     </main>
   )

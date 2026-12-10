@@ -1,8 +1,16 @@
 import { useState } from 'react'
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Fingerprint,
+  ShieldAlert,
+  TrafficCone,
+  Scale,
+  Building2,
+} from 'lucide-react'
 import { useAuth } from './auth/AuthContext'
 import { useSitrepSocket } from './hooks/useSitrepSocket'
-import { initialSitreps, sites, type DepartmentSitrep } from './data'
+import { initialAtcQueue, initialSitreps, sites, type DepartmentSitrep } from './data'
 import type { SiteId } from './types'
 import Overview from './pages/Overview'
 import VmsGate from './pages/VmsGate'
@@ -10,12 +18,23 @@ import SecurityCommand from './pages/SecurityCommand'
 import YardAtc from './pages/YardAtc'
 import Weighbridge from './pages/Weighbridge'
 
+const routeTitles: Record<string, string> = {
+  '/': 'Command Overview',
+  '/vms': 'VMS & Biometric Gate',
+  '/security': 'Guard Audit, SITREP & Perimeter',
+  '/atc': 'Yard ATC & Dispatch Queue',
+  '/weighbridge': 'Automated Weighbridge IoT',
+}
+
 export default function App() {
-  const { siteId, setSiteId } = useAuth()
+  const { user, siteId, setSiteId } = useAuth()
   const { connected } = useSitrepSocket(siteId)
+  const location = useLocation()
   const [sitreps, setSitreps] = useState<DepartmentSitrep[]>(initialSitreps)
 
   const currentSite = sites.find((s) => s.id === siteId) ?? sites[0]
+  const stopWorkCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
+  const pageTitle = routeTitles[location.pathname] ?? 'Command Overview'
 
   function handleToggleSitrep(id: string, reason?: string) {
     setSitreps((prev) =>
@@ -29,65 +48,108 @@ export default function App() {
     )
   }
 
-  const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'active' : undefined)
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    isActive ? 'nav-item active' : 'nav-item'
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <Link to="/">
-            <div className="brand-mark">IP</div>
-            <div>
-              <h1>IIL-PSP</h1>
-              <p>
-                Logistics, Yard ATC &amp; Security · {connected ? 'Live' : 'Standby'}
-              </p>
-            </div>
-          </Link>
-        </div>
+    <div className="console-shell">
+      <aside className="sidebar">
+        <Link to="/" className="sidebar-brand">
+          <div className="brand-mark">IP</div>
+          <div className="sidebar-brand-text">
+            <h1>IIL-PSP Console</h1>
+            <p>Industrial Logistics &amp; Security</p>
+          </div>
+        </Link>
 
-        <nav className="nav" aria-label="Main">
-          <NavLink to="/" end className={navClass}>
-            Overview
-          </NavLink>
-          <NavLink to="/vms" className={navClass}>
-            VMS Gate
-          </NavLink>
-          <NavLink to="/security" className={navClass}>
-            Security &amp; SITREP
-          </NavLink>
-          <NavLink to="/atc" className={navClass}>
-            Yard ATC
-          </NavLink>
-          <NavLink to="/weighbridge" className={navClass}>
-            Weighbridge
-          </NavLink>
+        <nav className="sidebar-nav" aria-label="Primary">
+          <div>
+            <div className="nav-group-label">Operations</div>
+            <div className="nav-group">
+              <NavLink to="/" end className={navClass}>
+                <LayoutDashboard size={16} />
+                <span>Command Overview</span>
+              </NavLink>
+              <NavLink to="/atc" className={navClass}>
+                <TrafficCone size={16} />
+                <span>Yard ATC Queue</span>
+                <span className="nav-pill">{initialAtcQueue.length}</span>
+              </NavLink>
+              <NavLink to="/weighbridge" className={navClass}>
+                <Scale size={16} />
+                <span>Weighbridge IoT</span>
+              </NavLink>
+            </div>
+          </div>
+
+          <div>
+            <div className="nav-group-label">Security &amp; Access</div>
+            <div className="nav-group">
+              <NavLink to="/vms" className={navClass}>
+                <Fingerprint size={16} />
+                <span>VMS &amp; Biometric Gate</span>
+              </NavLink>
+              <NavLink to="/security" className={navClass}>
+                <ShieldAlert size={16} />
+                <span>Guard Audit &amp; SITREP</span>
+                {stopWorkCount > 0 && <span className="nav-pill alert">{stopWorkCount}</span>}
+              </NavLink>
+            </div>
+          </div>
         </nav>
 
-        <select
-          className="site-select"
-          value={siteId}
-          onChange={(e) => setSiteId(e.target.value as SiteId)}
-          aria-label="Select facility site"
-        >
-          {sites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </header>
+        <div className="sidebar-footer">
+          <div className="avatar">MD</div>
+          <div>
+            <div className="sidebar-user-name">{user?.name ?? 'Managing Director'}</div>
+            <div className="sidebar-user-role">Role: {user?.role ?? 'MD'} · All Sites</div>
+          </div>
+        </div>
+      </aside>
 
-      <Routes>
-        <Route path="/" element={<Overview siteName={currentSite.name} sitreps={sitreps} />} />
-        <Route path="/vms" element={<VmsGate />} />
-        <Route
-          path="/security"
-          element={<SecurityCommand sitreps={sitreps} onToggleSitrep={handleToggleSitrep} />}
-        />
-        <Route path="/atc" element={<YardAtc sitreps={sitreps} />} />
-        <Route path="/weighbridge" element={<Weighbridge />} />
-      </Routes>
+      <div className="console-main">
+        <header className="topbar">
+          <div className="topbar-left">
+            <div className="breadcrumb">
+              <span>IIL-PSP</span>
+              <span>/</span>
+              <strong>{pageTitle}</strong>
+            </div>
+          </div>
+
+          <div className="topbar-right">
+            <span className={`status-chip ${connected ? '' : 'standby'}`}>
+              <span className="status-dot" />
+              {connected ? 'Telemetry Live' : 'Local Mode'}
+            </span>
+
+            <Building2 size={15} color="#64748b" />
+            <select
+              className="site-select"
+              value={siteId}
+              onChange={(e) => setSiteId(e.target.value as SiteId)}
+              aria-label="Select facility site"
+            >
+              {sites.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </header>
+
+        <Routes>
+          <Route path="/" element={<Overview siteName={currentSite.name} sitreps={sitreps} />} />
+          <Route path="/vms" element={<VmsGate />} />
+          <Route
+            path="/security"
+            element={<SecurityCommand sitreps={sitreps} onToggleSitrep={handleToggleSitrep} />}
+          />
+          <Route path="/atc" element={<YardAtc sitreps={sitreps} />} />
+          <Route path="/weighbridge" element={<Weighbridge />} />
+        </Routes>
+      </div>
     </div>
   )
 }
