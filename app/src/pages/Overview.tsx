@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react'
+import { useAuth } from '../auth/AuthContext'
 import {
   guardAudits,
   initialAtcQueue,
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export default function Overview({ siteName, sitreps }: Props) {
+  const { roleProfile } = useAuth()
   const stopCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
   const greenTrucks = initialAtcQueue.filter((t) => t.light === 'GREEN').length
   const totalBilled = guardAudits.reduce((sum, g) => sum + g.contracted, 0)
@@ -33,7 +35,7 @@ export default function Overview({ siteName, sitreps }: Props) {
         <div>
           <h2 className="page-title">Command Overview · {siteName}</h2>
           <p className="page-sub">
-            Real-time yard dispatch, biometric gate access, weighbridge telemetry, and floor SITREP
+            Viewing as <strong>{roleProfile.label}</strong> — {roleProfile.summary}
           </p>
         </div>
         <div className="header-actions">
@@ -41,7 +43,7 @@ export default function Overview({ siteName, sitreps }: Props) {
             <Fingerprint size={15} /> Register Visitor
           </Link>
           <Link className="btn btn-primary" to="/atc">
-            <TrafficCone size={15} /> Open Yard ATC
+            <TrafficCone size={15} /> Open Truck Queue
           </Link>
         </div>
       </div>
@@ -50,8 +52,8 @@ export default function Overview({ siteName, sitreps }: Props) {
         <div className="alert-box">
           <AlertTriangle size={16} />
           <span>
-            <strong>{stopCount} production line(s) on STOP WORK.</strong> Inbound Yard ATC
-            clearances for affected product lines are automatically held at Okiiri staging.
+            <strong>{stopCount} plant line(s) currently paused (Stop Work).</strong> New truck
+            clearances for affected product lines are held at Okiiri staging automatically.
           </span>
         </div>
       )}
@@ -59,7 +61,7 @@ export default function Overview({ siteName, sitreps }: Props) {
       <div className="kpi-grid">
         <div className="kpi">
           <div className="kpi-top">
-            <span className="label">Active Yard Queue</span>
+            <span className="label">Active Truck Queue</span>
             <TrafficCone size={16} color="#059669" />
           </div>
           <div className="value mono">{initialAtcQueue.length} trucks</div>
@@ -68,22 +70,22 @@ export default function Overview({ siteName, sitreps }: Props) {
 
         <div className="kpi">
           <div className="kpi-top">
-            <span className="label">Gate Clearance (Repeat)</span>
+            <span className="label">Repeat Gate Check</span>
             <Fingerprint size={16} color="#059669" />
           </div>
-          <div className="value mono">1.2s</div>
-          <div className="hint">Local pgvector cache (&lt;2s SLA)</div>
+          <div className="value mono">&lt; 2s target</div>
+          <div className="hint">Saved face profile · Zero repeat NIN fee</div>
         </div>
 
         <div className="kpi">
           <div className="kpi-top">
-            <span className="label">Weighbridge Audit</span>
+            <span className="label">Weighbridge Check</span>
             <Scale size={16} color="#059669" />
           </div>
           <div className="value mono">
-            {initialWeighReadings.length - varianceFlags}/{initialWeighReadings.length} clean
+            {initialWeighReadings.length - varianceFlags}/{initialWeighReadings.length} matched
           </div>
-          <div className="hint">0 manual edits · HMAC-SHA256 locked</div>
+          <div className="hint">Auto-captured · Tamper-proof digital seal</div>
         </div>
 
         <div className="kpi">
@@ -94,7 +96,7 @@ export default function Overview({ siteName, sitreps }: Props) {
           <div className="value mono">
             {totalVerified}/{totalBilled}
           </div>
-          <div className="hint">{totalBilled - totalVerified} unverified vs. vendor invoice</div>
+          <div className="hint">{totalBilled - totalVerified} unverified vs. vendor bill</div>
         </div>
       </div>
 
@@ -104,8 +106,8 @@ export default function Overview({ siteName, sitreps }: Props) {
             <div className="panel-pad" style={{ paddingBottom: 10 }}>
               <div className="panel-head" style={{ marginBottom: 0 }}>
                 <div>
-                  <h3 className="panel-title">Live Yard ATC Dispatch Queue</h3>
-                  <p className="panel-sub">Dynamic priority ranking &amp; traffic-light clearance</p>
+                  <h3 className="panel-title">Live Truck Queue &amp; Gate Clearance</h3>
+                  <p className="panel-sub">Green = Enter Gate · Amber = Buffer · Red = Hold at Okiiri</p>
                 </div>
                 <Link className="link-inline" to="/atc">
                   Manage queue <ArrowUpRight size={14} />
@@ -116,11 +118,11 @@ export default function Overview({ siteName, sitreps }: Props) {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Truck / Plate</th>
-                    <th>Supplier Tier</th>
+                    <th>Truck Plate</th>
+                    <th>Supplier Type</th>
                     <th>Cargo</th>
-                    <th>Location</th>
-                    <th>Status</th>
+                    <th>Current Location</th>
+                    <th>Signal</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -129,7 +131,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                       <td>
                         <strong className="mono">{truck.plate}</strong>
                       </td>
-                      <td>{truck.tier.replace('_', ' ')}</td>
+                      <td>{truck.tier.replace(/_/g, ' ')}</td>
                       <td>{truck.product}</td>
                       <td>{truck.location}</td>
                       <td>
@@ -147,7 +149,7 @@ export default function Overview({ siteName, sitreps }: Props) {
               <div className="panel-head" style={{ marginBottom: 0 }}>
                 <div>
                   <h3 className="panel-title">Recent Weighbridge Tickets</h3>
-                  <p className="panel-sub">Direct RS232/Modbus capture with ±0.5% variance check</p>
+                  <p className="panel-sub">Automatic scale capture with ±0.5% waybill check</p>
                 </div>
                 <Link className="link-inline" to="/weighbridge">
                   Full ledger <ArrowUpRight size={14} />
@@ -161,8 +163,8 @@ export default function Overview({ siteName, sitreps }: Props) {
                     <th>Ticket</th>
                     <th>Plate</th>
                     <th>Commodity</th>
-                    <th>Net (kg)</th>
-                    <th>Variance</th>
+                    <th>Cargo Weight (kg)</th>
+                    <th>Waybill Diff</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -192,8 +194,8 @@ export default function Overview({ siteName, sitreps }: Props) {
           <section className="panel panel-pad">
             <div className="panel-head">
               <div>
-                <h3 className="panel-title">Floor Department SITREP</h3>
-                <p className="panel-sub">Live plant readiness fed into Yard ATC</p>
+                <h3 className="panel-title">Plant Line Status</h3>
+                <p className="panel-sub">Updated by Floor Supervisors · Synced to Gate</p>
               </div>
               <Link className="link-inline" to="/security">
                 Control <ArrowUpRight size={14} />
@@ -211,7 +213,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                   >
                     {d.status === 'OPERATIONAL' ? (
                       <>
-                        <CheckCircle2 size={12} /> OPERATIONAL
+                        <CheckCircle2 size={12} /> RUNNING
                       </>
                     ) : (
                       <>
@@ -227,8 +229,8 @@ export default function Overview({ siteName, sitreps }: Props) {
           <section className="panel panel-pad">
             <div className="panel-head">
               <div>
-                <h3 className="panel-title">Guard Vendor Reconciliation</h3>
-                <p className="panel-sub">Biometric shift logs vs. billed headcount</p>
+                <h3 className="panel-title">Guard Attendance vs. Vendor Bill</h3>
+                <p className="panel-sub">Verified shift check-ins compared to billed guards</p>
               </div>
               <Link className="link-inline" to="/security">
                 Audit <ArrowUpRight size={14} />
@@ -242,7 +244,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                     <div>
                       <strong>{g.vendor}</strong>
                       <span>
-                        {g.verified} verified of {g.contracted} contracted
+                        {g.verified} verified of {g.contracted} billed
                       </span>
                     </div>
                     <span className={`badge ${shortfall > 0 ? 'warn' : 'delivered'}`}>

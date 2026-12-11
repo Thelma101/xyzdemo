@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Fingerprint,
@@ -8,10 +8,10 @@ import {
   Scale,
   Building2,
 } from 'lucide-react'
-import { useAuth } from './auth/AuthContext'
+import { ROLE_PROFILES, useAuth } from './auth/AuthContext'
 import { useSitrepSocket } from './hooks/useSitrepSocket'
 import { initialAtcQueue, initialSitreps, sites, type DepartmentSitrep } from './data'
-import type { SiteId } from './types'
+import type { SiteId, UserRole } from './types'
 import Overview from './pages/Overview'
 import VmsGate from './pages/VmsGate'
 import SecurityCommand from './pages/SecurityCommand'
@@ -20,21 +20,30 @@ import Weighbridge from './pages/Weighbridge'
 
 const routeTitles: Record<string, string> = {
   '/': 'Command Overview',
-  '/vms': 'VMS & Biometric Gate',
-  '/security': 'Guard Audit, SITREP & Perimeter',
-  '/atc': 'Yard ATC & Dispatch Queue',
-  '/weighbridge': 'Automated Weighbridge IoT',
+  '/vms': 'Visitor & Gate Pass',
+  '/security': 'Security & Plant Status',
+  '/atc': 'Truck Queue & Dispatch',
+  '/weighbridge': 'Automated Weighbridge',
 }
 
 export default function App() {
-  const { user, siteId, setSiteId } = useAuth()
+  const { roleProfile, setRole, siteId, setSiteId } = useAuth()
   const { connected } = useSitrepSocket(siteId)
   const location = useLocation()
+  const navigate = useNavigate()
   const [sitreps, setSitreps] = useState<DepartmentSitrep[]>(initialSitreps)
 
   const currentSite = sites.find((s) => s.id === siteId) ?? sites[0]
   const stopWorkCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
   const pageTitle = routeTitles[location.pathname] ?? 'Command Overview'
+
+  function handleRoleChange(nextRole: UserRole) {
+    setRole(nextRole)
+    const profile = ROLE_PROFILES.find((r) => r.role === nextRole)
+    if (profile) {
+      navigate(profile.homeRoute)
+    }
+  }
 
   function handleToggleSitrep(id: string, reason?: string) {
     setSitreps((prev) =>
@@ -55,10 +64,10 @@ export default function App() {
     <div className="console-shell">
       <aside className="sidebar">
         <Link to="/" className="sidebar-brand">
-          <div className="brand-mark">IP</div>
+          <div className="brand-mark">OS</div>
           <div className="sidebar-brand-text">
-            <h1>IIL-PSP Console</h1>
-            <p>Industrial Logistics &amp; Security</p>
+            <h1>Operations Console</h1>
+            <p>Logistics, Gate &amp; Security</p>
           </div>
         </Link>
 
@@ -72,12 +81,12 @@ export default function App() {
               </NavLink>
               <NavLink to="/atc" className={navClass}>
                 <TrafficCone size={16} />
-                <span>Yard ATC Queue</span>
+                <span>Truck Queue &amp; Dispatch</span>
                 <span className="nav-pill">{initialAtcQueue.length}</span>
               </NavLink>
               <NavLink to="/weighbridge" className={navClass}>
                 <Scale size={16} />
-                <span>Weighbridge IoT</span>
+                <span>Weighbridge</span>
               </NavLink>
             </div>
           </div>
@@ -87,23 +96,38 @@ export default function App() {
             <div className="nav-group">
               <NavLink to="/vms" className={navClass}>
                 <Fingerprint size={16} />
-                <span>VMS &amp; Biometric Gate</span>
+                <span>Visitor &amp; Gate Pass</span>
               </NavLink>
               <NavLink to="/security" className={navClass}>
                 <ShieldAlert size={16} />
-                <span>Guard Audit &amp; SITREP</span>
+                <span>Security &amp; Plant Status</span>
                 {stopWorkCount > 0 && <span className="nav-pill alert">{stopWorkCount}</span>}
               </NavLink>
             </div>
           </div>
         </nav>
 
-        <div className="sidebar-footer">
-          <div className="avatar">MD</div>
-          <div>
-            <div className="sidebar-user-name">{user?.name ?? 'Managing Director'}</div>
-            <div className="sidebar-user-role">Role: {user?.role ?? 'MD'} · All Sites</div>
+        <div className="sidebar-footer" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="avatar">{roleProfile.shortLabel}</div>
+            <div>
+              <div className="sidebar-user-name">{roleProfile.userName}</div>
+              <div className="sidebar-user-role">Switch Dashboard View</div>
+            </div>
           </div>
+          <select
+            className="site-select"
+            style={{ width: '100%', background: '#1e293b', color: '#f8fafc', borderColor: '#334155' }}
+            value={roleProfile.role}
+            onChange={(e) => handleRoleChange(e.target.value as UserRole)}
+            aria-label="Switch user role dashboard"
+          >
+            {ROLE_PROFILES.map((r) => (
+              <option key={r.role} value={r.role}>
+                {r.label}
+              </option>
+            ))}
+          </select>
         </div>
       </aside>
 
@@ -111,7 +135,7 @@ export default function App() {
         <header className="topbar">
           <div className="topbar-left">
             <div className="breadcrumb">
-              <span>IIL-PSP</span>
+              <span>{roleProfile.label}</span>
               <span>/</span>
               <strong>{pageTitle}</strong>
             </div>
@@ -120,7 +144,7 @@ export default function App() {
           <div className="topbar-right">
             <span className={`status-chip ${connected ? '' : 'standby'}`}>
               <span className="status-dot" />
-              {connected ? 'Telemetry Live' : 'Local Mode'}
+              {connected ? 'Live Connected' : 'Sample Data Mode'}
             </span>
 
             <Building2 size={15} color="#64748b" />

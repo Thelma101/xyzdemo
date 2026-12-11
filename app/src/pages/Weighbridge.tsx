@@ -25,8 +25,8 @@ export default function Weighbridge() {
       netKg: net,
       waybillKg: waybill,
       variancePct,
-      hmac: `hmac:${Math.random().toString(16).slice(2, 6)}...9f4c`,
-      cameraSnap: 'ANPR + Overhead Captured',
+      hmac: `SEAL-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+      cameraSnap: 'Plate & Cargo Photo Saved',
       syncState: offlineEdge ? 'EDGE_SQLITE_QUEUED' : 'CLOUD_SYNCED',
       flagged: Math.abs(variancePct) > 0.5,
       time: 'Just now',
@@ -34,19 +34,19 @@ export default function Weighbridge() {
     setLiveKg(pass1)
     setReadings([next, ...readings])
     setLockedMsg(
-      `${ticketNo} stabilized (≤5kg over 5s) · Signed with ${next.hmac} · ${
-        offlineEdge ? 'Queued in encrypted local SQLite buffer' : 'Synced to cloud'
+      `${ticketNo} locked automatically · Tamper-proof seal applied · Plate & cargo photos saved · ${
+        offlineEdge ? 'Stored in local offline backup queue' : 'Uploaded to cloud'
       }.`
     )
   }
 
   return (
     <main className="page">
-      <div className="section-head">
+      <div className="page-header">
         <div>
-          <h2>Module 4 · Tamper-Proof Automated Weighbridge IoT</h2>
-          <p className="panel-sub">
-            RS232/Modbus 5Hz capture, HMAC-SHA256 weight lock, ANPR snapshot, and ±0.5% waybill variance audit
+          <h2 className="page-title">Automated Weighbridge</h2>
+          <p className="page-sub">
+            Direct scale reading (no manual typing), tamper-proof digital seal, plate &amp; cargo photos, and ±0.5% waybill check
           </p>
         </div>
         <button
@@ -55,90 +55,85 @@ export default function Weighbridge() {
           onClick={() => setOfflineEdge((v) => !v)}
         >
           {offlineEdge ? <WifiOff size={14} /> : <Wifi size={14} />}
-          {offlineEdge ? 'Edge Offline (SQLite Queue)' : 'Cloud Online'}
+          {offlineEdge ? 'Offline Backup Mode' : 'Cloud Online'}
         </button>
       </div>
 
-      <div className="split" style={{ marginBottom: '1.25rem' }}>
+      <div className="split">
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Scale size={18} color="#1f7a4d" />
-              <h3 className="panel-title" style={{ margin: 0 }}>
-                Live Edge Scale Daemon (5 Hz)
-              </h3>
-            </div>
-            <span className="badge delivered">RS232 / Modbus TCP</span>
+          <div className="panel-head">
+            <h3 className="panel-title">
+              <Scale size={16} color="#059669" /> Live Weighbridge Reader
+            </h3>
+            <span className="badge delivered">Auto-Connected</span>
           </div>
           <div
             className="mono"
             style={{
-              fontFamily: 'var(--serif)',
-              fontSize: '2.6rem',
-              fontWeight: 600,
-              margin: '0.85rem 0 0.35rem',
-              color: 'var(--ink)',
+              fontSize: 34,
+              fontWeight: 700,
+              margin: '6px 0 8px',
+              color: 'var(--text)',
             }}
           >
             {liveKg.toLocaleString()} kg
           </div>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Manual weight typing is disabled. Operator can only trigger lock once scale stabilizes (≤5 kg over
-            5 seconds).
+          <p className="panel-sub" style={{ marginBottom: 14 }}>
+            Manual weight typing is disabled. The operator can only lock the ticket once the scale
+            reading settles (within 5 kg for 5 seconds).
           </p>
           <button type="button" className="btn btn-primary btn-sm" onClick={captureAutomatedWeight}>
-            <Lock size={14} /> Lock Stabilized Weight &amp; Snap Camera
+            <Lock size={14} /> Lock Weight &amp; Snap Photos
           </button>
           {lockedMsg && (
-            <div className="soft-card ok-box" style={{ marginTop: '0.9rem', fontSize: '0.86rem' }}>
-              {lockedMsg}
+            <div className="ok-box" style={{ marginTop: 12 }}>
+              <span>{lockedMsg}</span>
             </div>
           )}
         </section>
 
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <Camera size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Hardware Integrity Controls
+          <div className="panel-head">
+            <h3 className="panel-title">
+              <Camera size={16} color="#059669" /> Anti-Tamper Controls
             </h3>
           </div>
-          <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--muted)', lineHeight: 1.8 }}>
+          <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--muted)', lineHeight: 1.8 }}>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Cryptographic Lock:</strong> Payload signed with{' '}
-              <code>HMAC-SHA256</code> at the edge mini-PC
+              <strong style={{ color: 'var(--text)' }}>Tamper-Proof Digital Seal:</strong> Every
+              weight ticket is digitally signed by the weighbridge mini-PC before leaving the cabin.
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Camera Binding:</strong> Automatic ANPR + overhead cargo
-              snapshot on every pass
+              <strong style={{ color: 'var(--text)' }}>Plate &amp; Cargo Photos:</strong> Automatic
+              front license plate and overhead cargo snapshots on every weigh-in and weigh-out.
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Offline Continuity:</strong> Encrypted local SQLite
-              store-and-forward queue during internet drops
+              <strong style={{ color: 'var(--text)' }}>Offline Backup Queue:</strong> If internet
+              drops, tickets save safely on the local mini-PC and upload automatically when back online.
             </li>
             <li>
-              <strong style={{ color: 'var(--text)' }}>Variance Engine:</strong> Flags <code>VARIANCE_ALERT</code>{' '}
-              automatically when |Net − Waybill| &gt; ±0.5%
+              <strong style={{ color: 'var(--text)' }}>Waybill Mismatch Alert:</strong> Flags an
+              automatic alert whenever actual cargo weight differs from the waybill by more than ±0.5%.
             </li>
           </ul>
         </section>
       </div>
 
       <section className="panel">
-        <div className="panel-pad">
-          <h3 className="panel-title">Dual-Pass Net Weight &amp; Waybill Variance Ledger</h3>
-          <p className="panel-sub">Immutable weighbridge tickets — zero unauthorized manual overrides</p>
+        <div className="panel-pad" style={{ paddingBottom: 10 }}>
+          <h3 className="panel-title">Cargo Weight vs. Waybill Check</h3>
+          <p className="panel-sub">Locked weighbridge tickets — zero unauthorized manual edits</p>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
                 <th>Ticket</th>
-                <th>Vehicle / Product</th>
-                <th>Pass 1 / Pass 2</th>
-                <th>Net vs Waybill</th>
-                <th>Variance</th>
-                <th>Integrity / Sync</th>
+                <th>Vehicle / Commodity</th>
+                <th>Gross / Tare</th>
+                <th>Actual vs. Waybill</th>
+                <th>Difference</th>
+                <th>Seal / Sync</th>
               </tr>
             </thead>
             <tbody>
@@ -146,13 +141,11 @@ export default function Weighbridge() {
                 <tr key={r.ticketNo}>
                   <td className="mono">
                     <strong>{r.ticketNo}</strong>
-                    <div className="muted" style={{ fontSize: '0.78rem' }}>
-                      {r.time}
-                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--subtle)' }}>{r.time}</div>
                   </td>
                   <td>
                     <strong className="mono">{r.plate}</strong>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    <div style={{ fontSize: 12, color: 'var(--subtle)' }}>
                       {r.product} ({r.direction})
                     </div>
                   </td>
@@ -162,21 +155,15 @@ export default function Weighbridge() {
                   <td className="mono">
                     <strong>{r.netKg.toLocaleString()}</strong> vs {r.waybillKg.toLocaleString()} kg
                   </td>
-                  <td className={`mono ${r.flagged ? 'neg' : 'pos'}`}>
-                    {r.variancePct > 0 ? '+' : ''}
-                    {r.variancePct}%
-                    {r.flagged && (
-                      <div>
-                        <span className="badge critical">VARIANCE_ALERT</span>
-                      </div>
-                    )}
+                  <td>
+                    <span className={`badge ${r.flagged ? 'flagged' : 'delivered'}`}>
+                      {r.variancePct > 0 ? '+' : ''}
+                      {r.variancePct}% {r.flagged ? '· Mismatch' : ''}
+                    </span>
                   </td>
                   <td>
-                    <div className="mono" style={{ fontSize: '0.78rem' }}>
-                      {r.hmac}
-                    </div>
-                    <span className={`badge ${r.syncState === 'CLOUD_SYNCED' ? 'delivered' : 'high'}`}>
-                      {r.syncState === 'CLOUD_SYNCED' ? 'Cloud Synced' : 'SQLite Queued'}
+                    <span className={`badge ${r.syncState === 'CLOUD_SYNCED' ? 'delivered' : 'warn'}`}>
+                      {r.syncState === 'CLOUD_SYNCED' ? 'Sealed · Synced' : 'Sealed · Offline Queue'}
                     </span>
                   </td>
                 </tr>

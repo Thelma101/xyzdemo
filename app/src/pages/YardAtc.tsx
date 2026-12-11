@@ -32,7 +32,7 @@ export default function YardAtc({ sitreps }: Props) {
       const updatedDelayed: AtcTruck = {
         ...delayed,
         light: 'RED',
-        location: 'DELAYED_EN_ROUTE (Fair Re-Insert Ready)',
+        location: 'Running Late (Re-queued fairly)',
         delayed: true,
       }
       return [rest[0], updatedReady, updatedDelayed, ...rest.slice(1)]
@@ -47,27 +47,27 @@ export default function YardAtc({ sitreps }: Props) {
 
   function issueDiversion() {
     setDiversionNote(
-      'Consignment CON-209 split: 2 trailers diverted → Ibadan Depot 1 · 8 trailers → Lagos Processing Complex. SMS/App route updates dispatched.'
+      'Shipment CON-209 split: 2 trailers sent to Ibadan Depot 1 · 8 trailers to Lagos Factory. Route SMS sent to drivers.'
     )
   }
 
   return (
     <main className="page">
-      <div className="section-head">
+      <div className="page-header">
         <div>
-          <h2>Module 3 · Yard ATC &amp; MD Operations Algorithm</h2>
-          <p className="panel-sub">
-            Aviation-style Red/Amber/Green staging (Okiiri), dynamic timing reordering, and consignment splits
+          <h2 className="page-title">Truck Queue &amp; Dispatch</h2>
+          <p className="page-sub">
+            Off-site staging at Okiiri, Green/Amber/Red gate clearances, automatic late-truck reordering, and shipment splits
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="header-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={simulateDelayReorder}
             disabled={reordered}
           >
-            <RefreshCw size={14} /> Simulate Delay &amp; Auto-Reorder
+            <RefreshCw size={14} /> Preview Late Truck Reorder
           </button>
           {reordered && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={resetQueue}>
@@ -78,25 +78,29 @@ export default function YardAtc({ sitreps }: Props) {
       </div>
 
       {stopWorkActive && (
-        <div className="alert-box" style={{ marginTop: 0, marginBottom: '1rem' }}>
-          <AlertTriangle size={16} color="#c23b2e" style={{ verticalAlign: 'middle', marginRight: 6 }} />
-          <strong>SITREP Sync Active:</strong> A factory department is on <code>STOP_WORK</code>. New GREEN
-          gate clearances for affected lines are automatically paused.
+        <div className="alert-box">
+          <AlertTriangle size={16} />
+          <span>
+            <strong>Plant Line Paused:</strong> A factory line is on Stop Work. New GREEN gate
+            clearances for affected products are automatically paused.
+          </span>
         </div>
       )}
 
-      <div className="split" style={{ marginBottom: '1.25rem' }}>
+      <div className="split">
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <SlidersHorizontal size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              MD Rule Builder (No-Code Config)
-            </h3>
+          <div className="panel-head">
+            <div>
+              <h3 className="panel-title">
+                <SlidersHorizontal size={16} color="#059669" /> Truck Priority Settings
+              </h3>
+              <p className="panel-sub">
+                Adjust supplier priority and the late grace window without developer changes
+              </p>
+            </div>
           </div>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Adjust seasonal sourcing priority weights and slot grace window live.
-          </p>
-          <div style={{ display: 'grid', gap: '0.7rem', fontSize: '0.88rem' }}>
+
+          <div style={{ display: 'grid', gap: 12, fontSize: 13 }}>
             <label>
               Spot Supplier Priority: <strong className="mono">{spotWeight} pts</strong>
               <input
@@ -131,11 +135,11 @@ export default function YardAtc({ sitreps }: Props) {
               />
             </label>
             <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Slot Grace Window (minutes)</span>
+              <span>Late Grace Window (minutes before auto-reorder)</span>
               <input
                 type="number"
                 className="input"
-                style={{ width: 90 }}
+                style={{ width: 84 }}
                 value={graceMin}
                 onChange={(e) => setGraceMin(Number(e.target.value))}
               />
@@ -144,19 +148,19 @@ export default function YardAtc({ sitreps }: Props) {
         </section>
 
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <Split size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Multi-Depot Consignment Diversion
-            </h3>
+          <div className="panel-head">
+            <div>
+              <h3 className="panel-title">
+                <Split size={16} color="#059669" /> Multi-Depot Shipment Split
+              </h3>
+              <p className="panel-sub">
+                Split a multi-trailer delivery between Lagos Factory and Ibadan Depots with driver SMS updates
+              </p>
+            </div>
           </div>
-          <p className="panel-sub" style={{ marginBottom: '1rem' }}>
-            Split a 10-trailer consignment between Lagos Factory and Ibadan Depots with instant driver SMS
-            rerouting.
-          </p>
-          <div className="soft-card" style={{ marginBottom: '0.85rem' }}>
-            <strong>Consignment CON-209 · 10 Trailers (Shea &amp; PKC)</strong>
-            <div className="muted" style={{ fontSize: '0.82rem', marginTop: 4 }}>
+          <div className="soft-card" style={{ marginBottom: 12 }}>
+            <strong>Shipment CON-209 · 10 Trailers (Shea Butter &amp; PKC)</strong>
+            <div style={{ fontSize: 12, color: 'var(--subtle)', marginTop: 4 }}>
               Origin: Cross River Plantations → Default: Lagos Processing Complex
             </div>
           </div>
@@ -164,29 +168,29 @@ export default function YardAtc({ sitreps }: Props) {
             Split: 2 → Ibadan Depot 1 · 8 → Lagos
           </button>
           {diversionNote && (
-            <div className="soft-card ok-box" style={{ marginTop: '0.85rem', fontSize: '0.86rem' }}>
-              {diversionNote}
+            <div className="ok-box" style={{ marginTop: 12 }}>
+              <span>{diversionNote}</span>
             </div>
           )}
         </section>
       </div>
 
       <section className="panel">
-        <div className="panel-pad">
-          <h3 className="panel-title">Live Yard ATC Queue (30s Evaluation Cycle)</h3>
+        <div className="panel-pad" style={{ paddingBottom: 10 }}>
+          <h3 className="panel-title">Live Truck Queue (Auto-Refreshes Every 30s)</h3>
           <p className="panel-sub">
-            GREEN = Cleared for Gate &amp; Weighbridge · AMBER = Gate Buffer · RED = Hold at Okiiri Staging
+            GREEN = Enter Gate &amp; Weighbridge · AMBER = Gate Buffer · RED = Hold at Okiiri Staging
           </p>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Clearance</th>
-                <th>Vehicle / Driver</th>
-                <th>Product</th>
-                <th>Tier</th>
-                <th>Slot</th>
+                <th>Signal</th>
+                <th>Truck / Driver</th>
+                <th>Cargo</th>
+                <th>Supplier Type</th>
+                <th>Booked Slot</th>
                 <th>Status / Location</th>
               </tr>
             </thead>
@@ -200,14 +204,10 @@ export default function YardAtc({ sitreps }: Props) {
                   </td>
                   <td>
                     <strong className="mono">{t.plate}</strong>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>
-                      {t.driver}
-                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--subtle)' }}>{t.driver}</div>
                   </td>
                   <td>{t.product}</td>
-                  <td className="mono" style={{ fontSize: '0.8rem' }}>
-                    {t.tier}
-                  </td>
+                  <td>{t.tier.replace(/_/g, ' ')}</td>
                   <td className="mono">{t.slotTime}</td>
                   <td>
                     {t.location}
@@ -217,8 +217,8 @@ export default function YardAtc({ sitreps }: Props) {
                       </span>
                     )}
                     {t.delayed && (
-                      <span className="badge critical" style={{ marginLeft: 8 }}>
-                        Delayed &gt; {graceMin}m
+                      <span className="badge flagged" style={{ marginLeft: 8 }}>
+                        Late &gt; {graceMin}m
                       </span>
                     )}
                   </td>

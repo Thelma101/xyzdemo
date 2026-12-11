@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { initialVisitors, type VisitorRecord } from '../data'
-import { CheckCircle2, Fingerprint, QrCode, UserPlus } from 'lucide-react'
+import { Bell, CheckCircle2, Fingerprint, QrCode, UserPlus } from 'lucide-react'
 
 export default function VmsGate() {
   const [visitors, setVisitors] = useState<VisitorRecord[]>(initialVisitors)
@@ -19,7 +19,7 @@ export default function VmsGate() {
       bookingRef: ref,
       name: name.trim(),
       company: company.trim(),
-      ninHash: nin ? `sha256:${nin.slice(0, 4)}...verified` : 'Pending NIMC',
+      ninHash: nin ? `NIN Verified (${nin.slice(0, 4)}****)` : 'Pending NIN',
       host: 'Operations Host',
       zone,
       slot: 'Today · 14:00 – 16:00',
@@ -33,17 +33,17 @@ export default function VmsGate() {
     setName('')
     setCompany('')
     setNin('')
-    setKioskResult(`Booking ${ref} created — QR code dispatched via SMS/Email.`)
+    setKioskResult(`Pass ${ref} created — QR gate pass sent via SMS and Email.`)
   }
 
   function simulateScan(mode: 'nimc' | 'local') {
     if (mode === 'nimc') {
       setKioskResult(
-        'NIMC Live Facial Match: 91.4% (≥85% pass) · 512-dim embedding encrypted (AES-256) & cached in pgvector · Cleared in 3.1s.'
+        'Sample First-Time Check: Live face matched official National ID (NIN) photo · Encrypted face profile saved for future visits.'
       )
     } else {
       setKioskResult(
-        'Local pgvector Fast-Track: 95.1% cosine similarity (≥88% pass) · Zero NIMC API cost · Cleared in 1.1s.'
+        'Sample Repeat Contractor Check: Matched saved face profile in under 2 seconds · No repeat NIN lookup needed.'
       )
     }
   }
@@ -56,7 +56,7 @@ export default function VmsGate() {
               ...v,
               status: 'CLEARED',
               matchScore: 90.4,
-              clearanceTime: '2.8s',
+              clearanceTime: '< 2s',
               lastCheckpoint: 'Main Gate → Cleared',
             }
           : v
@@ -64,24 +64,31 @@ export default function VmsGate() {
     )
   }
 
+  function notifyOverstay(visitorName: string) {
+    setKioskResult(
+      `Overstay reminder sent to ${visitorName} (SMS/WhatsApp) and Security Command alerted.`
+    )
+  }
+
   return (
     <main className="page">
-      <div className="section-head">
+      <div className="page-header">
         <div>
-          <h2>Module 1 · VMS &amp; Biometric Gate</h2>
-          <p className="panel-sub">Mandatory online slot booking, NIMC NIN facial match, and &lt;2s local fast-track</p>
+          <h2 className="page-title">Visitor &amp; Gate Pass</h2>
+          <p className="page-sub">
+            Online pre-registration, National ID (NIN) face verification at the gate, and fast-track for repeat contractors
+          </p>
         </div>
       </div>
 
-      <div className="split" style={{ marginBottom: '1.25rem' }}>
+      <div className="split">
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <UserPlus size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Online Pre-Registration Portal
+          <div className="panel-head">
+            <h3 className="panel-title">
+              <UserPlus size={16} color="#059669" /> Online Visitor Pre-Registration
             </h3>
           </div>
-          <form onSubmit={handleRegister} style={{ display: 'grid', gap: '0.75rem' }}>
+          <form onSubmit={handleRegister} style={{ display: 'grid', gap: 10 }}>
             <div className="field-grid">
               <input
                 className="input"
@@ -101,7 +108,7 @@ export default function VmsGate() {
             <div className="field-grid">
               <input
                 className="input"
-                placeholder="11-digit NIMC NIN"
+                placeholder="11-digit National ID (NIN)"
                 value={nin}
                 onChange={(e) => setNin(e.target.value)}
               />
@@ -113,53 +120,53 @@ export default function VmsGate() {
               </select>
             </div>
             <button type="submit" className="btn btn-primary btn-sm" style={{ justifySelf: 'start' }}>
-              <QrCode size={15} /> Reserve Slot &amp; Generate QR
+              <QrCode size={15} /> Book Slot &amp; Send QR Pass
             </button>
           </form>
         </section>
 
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <Fingerprint size={18} color="#1f7a4d" />
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Gate Biometric Kiosk Simulator
+          <div className="panel-head">
+            <h3 className="panel-title">
+              <Fingerprint size={16} color="#059669" /> Gate Tablet Face Check (Preview)
             </h3>
           </div>
-          <p className="panel-sub" style={{ marginBottom: '0.9rem' }}>
-            First-time visitors verify live face vs. NIMC portrait (≥85%). Repeat contractors clear via local
-            pgvector cache (≥88%) in &lt;2 seconds.
+          <p className="panel-sub" style={{ marginBottom: 12 }}>
+            First-time visitors are verified against their official NIN photo (≥85% match). Returning
+            contractors clear against their saved face profile in under 2 seconds.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => simulateScan('local')}>
-              Simulate Repeat Contractor (&lt;2s)
+              Test Repeat Contractor (&lt;2s)
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => simulateScan('nimc')}>
-              Simulate First-Time NIMC Match
+              Test First-Time NIN Check
             </button>
           </div>
           {kioskResult && (
-            <div className="soft-card ok-box" style={{ marginTop: '0.9rem', fontSize: '0.88rem' }}>
-              <CheckCircle2 size={15} color="#1f7a4d" style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              {kioskResult}
+            <div className="ok-box" style={{ marginTop: 12 }}>
+              <CheckCircle2 size={15} />
+              <span>{kioskResult}</span>
             </div>
           )}
         </section>
       </div>
 
       <section className="panel">
-        <div className="panel-pad">
-          <h3 className="panel-title">Active Visitors &amp; Multi-Checkpoint Mesh</h3>
-          <p className="panel-sub">Real-time zone tracking, walk-in host approvals, and overstay alerts</p>
+        <div className="panel-pad" style={{ paddingBottom: 10 }}>
+          <h3 className="panel-title">Active Visitors &amp; Site Checkpoints</h3>
+          <p className="panel-sub">
+            Live checkpoint tracking inside the premises, host approvals, and overstay notifications
+          </p>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Ref</th>
+                <th>Pass Ref</th>
                 <th>Visitor</th>
-                <th>Verification</th>
-                <th>Match / Time</th>
-                <th>Checkpoint</th>
+                <th>Check Type</th>
+                <th>Last Checkpoint</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -169,15 +176,12 @@ export default function VmsGate() {
                   <td className="mono">{v.bookingRef}</td>
                   <td>
                     <strong>{v.name}</strong>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    <div style={{ fontSize: 12, color: 'var(--subtle)' }}>
                       {v.company} · {v.zone}
                     </div>
                   </td>
                   <td>{v.type}</td>
-                  <td className="mono">
-                    {v.matchScore > 0 ? `${v.matchScore}% · ${v.clearanceTime}` : 'Pending'}
-                  </td>
-                  <td className="muted">{v.lastCheckpoint}</td>
+                  <td>{v.lastCheckpoint}</td>
                   <td>
                     {v.status === 'PENDING_HOST' ? (
                       <button
@@ -185,16 +189,21 @@ export default function VmsGate() {
                         className="btn btn-primary btn-sm"
                         onClick={() => approveHost(v.id)}
                       >
-                        Host Approve
+                        Approve Entry
                       </button>
+                    ) : v.status === 'OVERSTAY' ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span className="badge flagged">OVERSTAY</span>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => notifyOverstay(v.name)}
+                        >
+                          <Bell size={13} /> Notify
+                        </button>
+                      </div>
                     ) : (
-                      <span
-                        className={`badge ${
-                          v.status === 'OVERSTAY' ? 'critical' : v.status === 'CLEARED' ? 'delivered' : 'medium'
-                        }`}
-                      >
-                        {v.status}
-                      </span>
+                      <span className="badge delivered">CLEARED</span>
                     )}
                   </td>
                 </tr>

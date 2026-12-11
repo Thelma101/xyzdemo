@@ -8,116 +8,121 @@ interface Props {
 }
 
 export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
-  const [breachSector, setBreachSector] = useState<string | null>(null)
+  const [breachedIds, setBreachedIds] = useState<string[]>([])
   const [reason, setReason] = useState('Conveyor Breakdown')
 
-  const activeSector = fenceSectors.find((s) => s.id === breachSector)
+  function toggleSector(id: string) {
+    setBreachedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [id, ...prev]
+    )
+  }
+
+  const activeAlerts = fenceSectors.filter((s) => breachedIds.includes(s.id))
 
   return (
     <main className="page">
-      <div className="section-head">
+      <div className="page-header">
         <div>
-          <h2>Module 2 · Security Audit, SITREP &amp; Perimeter</h2>
-          <p className="panel-sub">
-            Segregated guard payroll reconciliation, Floor Stop-Work sync (&lt;5s), and fence-tripping PTZ command
+          <h2 className="page-title">Security &amp; Plant Status</h2>
+          <p className="page-sub">
+            Plant line Stop-Work controls, perimeter fence alerts with auto-zoom CCTV, and guard attendance audits
           </p>
         </div>
       </div>
 
-      <div className="split" style={{ marginBottom: '1.25rem' }}>
+      <div className="split">
         <section className="panel panel-pad">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <h3 className="panel-title" style={{ margin: 0 }}>
-              Departmental SITREP Console
-            </h3>
+          <div className="panel-head">
+            <div>
+              <h3 className="panel-title">Plant Line Status (Floor Supervisor)</h3>
+              <p className="panel-sub">
+                Pausing a line instantly notifies Gate Security and holds incoming trucks at Okiiri
+              </p>
+            </div>
             <select
-              className="select"
-              style={{ width: 'auto', padding: '0.35rem 0.6rem', fontSize: '0.8rem' }}
+              className="site-select"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               aria-label="Stop work reason"
             >
               <option>Conveyor Breakdown</option>
               <option>Storage Full</option>
-              <option>Power/Utility Issue</option>
+              <option>Power / Utility Issue</option>
               <option>Scheduled Maintenance</option>
             </select>
           </div>
-          <p className="panel-sub" style={{ marginBottom: '0.85rem' }}>
-            Toggling STOP WORK broadcasts via WebSocket to Gate Security and pauses GREEN truck clearances.
-          </p>
-          <div className="list">
+
+          <div className="sitrep-list">
             {sitreps.map((d) => (
-              <div
-                key={d.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  padding: '0.75rem 0',
-                  borderTop: '1px solid var(--line)',
-                }}
-              >
+              <div key={d.id} className="sitrep-row">
                 <div>
                   <strong>{d.name}</strong>
-                  <div className="muted" style={{ fontSize: '0.8rem' }}>
+                  <span>
                     {d.productLine}
                     {d.status === 'STOP_WORK' && d.reason ? ` · ${d.reason}` : ''}
-                  </div>
+                  </span>
                 </div>
                 <button
                   type="button"
                   className={`btn btn-sm ${d.status === 'STOP_WORK' ? 'btn-danger' : 'btn-primary'}`}
                   onClick={() => onToggleSitrep(d.id, reason)}
                 >
-                  {d.status === 'STOP_WORK' ? 'STOP WORK (Resume)' : 'OPERATIONAL (Stop)'}
+                  {d.status === 'STOP_WORK' ? 'STOP WORK (Resume)' : 'RUNNING (Pause)'}
                 </button>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="panel">
-          <div className="panel-pad">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <h3 className="panel-title">Fence-Tripping Perimeter Command</h3>
-                <p className="panel-sub">Click any sector to simulate sensor trip → ONVIF PTZ camera slew</p>
-              </div>
-              {breachSector && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setBreachSector(null)}>
-                  Clear
-                </button>
-              )}
+        <section className="panel panel-pad">
+          <div className="panel-head">
+            <div>
+              <h3 className="panel-title">Perimeter Fence Alerts</h3>
+              <p className="panel-sub">
+                Click one or more fence zones to preview simultaneous alerts and auto-zoom CCTV
+              </p>
             </div>
-          </div>
-          <div className="map-wrap" style={{ minHeight: 230 }}>
-            <div className="map-grid" />
-            {fenceSectors.map((s) => (
+            {breachedIds.length > 0 && (
               <button
-                key={s.id}
                 type="button"
-                className={`sector-btn ${breachSector === s.id ? 'breach' : ''}`}
-                style={{ left: `${s.x}%`, top: `${s.y}%` }}
-                onClick={() => setBreachSector(s.id)}
+                className="btn btn-ghost btn-sm"
+                onClick={() => setBreachedIds([])}
               >
-                {s.label}
+                Clear All ({breachedIds.length})
               </button>
-            ))}
+            )}
           </div>
-          {activeSector && (
-            <div className="panel-pad">
-              <div className="alert-box" style={{ marginTop: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <AlertTriangle size={16} color="#c23b2e" />
-                  <strong>INTRUSION ALERT · {activeSector.label}</strong>
+
+          <div className="port-grid" style={{ marginBottom: 12 }}>
+            {fenceSectors.map((s) => {
+              const isBreach = breachedIds.includes(s.id)
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`sector-btn ${isBreach ? 'breach' : ''}`}
+                  onClick={() => toggleSector(s.id)}
+                >
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{s.label}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--subtle)', marginTop: 2 }}>
+                    Camera: {s.camera}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {activeAlerts.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {activeAlerts.map((sector) => (
+                <div key={sector.id} className="alert-box">
+                  <AlertTriangle size={16} />
+                  <span>
+                    <strong>Fence Alert · {sector.label}:</strong> Sensor triggered · Auto-zooming{' '}
+                    <strong>{sector.camera}</strong> onto breach zone (target &lt;10s).
+                  </span>
                 </div>
-                <p className="panel-sub" style={{ marginTop: 4 }}>
-                  MQTT <code>perimeter/{activeSector.id.toLowerCase()}/tripped</code> received · ONVIF command
-                  sent to <strong>{activeSector.camera}</strong> (slew complete in 3.8s).
-                </p>
-              </div>
+              ))}
             </div>
           )}
         </section>
@@ -125,26 +130,23 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
 
       <div className="split">
         <section className="panel">
-          <div className="panel-pad">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Users size={18} color="#1f7a4d" />
-              <h3 className="panel-title" style={{ margin: 0 }}>
-                Security Vendor Headcount Reconciliation
-              </h3>
-            </div>
-            <p className="panel-sub" style={{ marginTop: 4 }}>
-              Isolated <code>security_personnel</code> biometric DB vs. vendor invoices
+          <div className="panel-pad" style={{ paddingBottom: 10 }}>
+            <h3 className="panel-title">
+              <Users size={16} color="#059669" /> Guard Attendance vs. Vendor Bill
+            </h3>
+            <p className="panel-sub">
+              Independent biometric shift records compared against monthly security vendor invoices
             </p>
           </div>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Vendor</th>
+                  <th>Security Vendor</th>
                   <th>Billed</th>
                   <th>Verified</th>
-                  <th>Variance</th>
-                  <th>Overbill / Mo</th>
+                  <th>Gap</th>
+                  <th>Est. Overbill / Mo</th>
                 </tr>
               </thead>
               <tbody>
@@ -152,14 +154,14 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
                   <tr key={g.vendor}>
                     <td>
                       <strong>{g.vendor}</strong>
-                      <div className="muted" style={{ fontSize: '0.78rem' }}>
-                        {g.zone}
-                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--subtle)' }}>{g.zone}</div>
                     </td>
                     <td className="mono">{g.contracted}</td>
                     <td className="mono">{g.verified}</td>
-                    <td className="mono neg">{g.variancePct}%</td>
-                    <td className="mono neg">₦{g.monthlyOverbillNgn.toLocaleString()}</td>
+                    <td>
+                      <span className="badge flagged">{g.variancePct}%</span>
+                    </td>
+                    <td className="mono">₦{g.monthlyOverbillNgn.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -167,29 +169,32 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
           </div>
         </section>
 
-        <section className="panel">
-          <div className="panel-pad">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ShieldCheck size={18} color="#1f7a4d" />
-              <h3 className="panel-title" style={{ margin: 0 }}>
-                Duty-Post Patrol Check-Ins (NFC + GPS)
+        <section className="panel panel-pad">
+          <div className="panel-head">
+            <div>
+              <h3 className="panel-title">
+                <ShieldCheck size={16} color="#059669" /> Guard Patrol Check-Ins
               </h3>
+              <p className="panel-sub">
+                Guards tap in at their post; missed check-in &gt; 10 min flags Post Unattended
+              </p>
             </div>
-            <p className="panel-sub" style={{ marginTop: 4 }}>
-              Missed check-in &gt; 10 min triggers POST_UNATTENDED
-            </p>
           </div>
-          <div className="list">
+          <div className="sitrep-list">
             {dutyPosts.map((p) => (
-              <div key={p.id} className="row" style={{ cursor: 'default' }}>
-                <Camera size={16} color={p.status === 'ACTIVE' ? '#1f7a4d' : '#c23b2e'} />
-                <div>
-                  <strong>{p.name}</strong>
-                  <div className="muted" style={{ fontSize: '0.82rem' }}>
-                    {p.guard} · {p.method} · {p.lastCheck}
+              <div key={p.id} className="sitrep-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Camera size={15} color={p.status === 'ACTIVE' ? '#059669' : '#dc2626'} />
+                  <div>
+                    <strong>{p.name}</strong>
+                    <span>
+                      {p.guard} · {p.lastCheck}
+                    </span>
                   </div>
                 </div>
-                <span className={`badge ${p.status === 'ACTIVE' ? 'delivered' : 'critical'}`}>{p.status}</span>
+                <span className={`badge ${p.status === 'ACTIVE' ? 'delivered' : 'flagged'}`}>
+                  {p.status === 'ACTIVE' ? 'ON DUTY' : 'POST UNATTENDED'}
+                </span>
               </div>
             ))}
           </div>
