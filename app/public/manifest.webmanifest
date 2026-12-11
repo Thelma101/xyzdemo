@@ -1,0 +1,18 @@
+{
+  "name": "Operations & Security Console",
+  "short_name": "Ops Console",
+  "description": "Industrial Logistics, Truck Queue, Weighbridge & Gate Security",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

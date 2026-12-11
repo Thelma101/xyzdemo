@@ -173,6 +173,29 @@ export default function App() {
           <Route path="/atc" element={<YardAtc sitreps={sitreps} />} />
           <Route path="/weighbridge" element={<Weighbridge />} />
         </Routes>
+
+        <nav className="mobile-tabbar" aria-label="Mobile Navigation">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'tab-item active' : 'tab-item')}>
+            <LayoutDashboard size={18} />
+            <span>Home</span>
+          </NavLink>
+          <NavLink to="/atc" className={({ isActive }) => (isActive ? 'tab-item active' : 'tab-item')}>
+            <TrafficCone size={18} />
+            <span>Queue</span>
+          </NavLink>
+          <NavLink to="/weighbridge" className={({ isActive }) => (isActive ? 'tab-item active' : 'tab-item')}>
+            <Scale size={18} />
+            <span>Scale</span>
+          </NavLink>
+          <NavLink to="/vms" className={({ isActive }) => (isActive ? 'tab-item active' : 'tab-item')}>
+            <Fingerprint size={18} />
+            <span>Gate</span>
+          </NavLink>
+          <NavLink to="/security" className={({ isActive }) => (isActive ? 'tab-item active' : 'tab-item')}>
+            <ShieldAlert size={18} />
+            <span>Security</span>
+          </NavLink>
+        </nav>
       </div>
     </div>
   )

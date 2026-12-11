@@ -760,6 +760,12 @@ body {
   text-decoration: underline;
 }
 
+/* ==================== MOBILE PWA TAB BAR ==================== */
+
+.mobile-tabbar {
+  display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 
 @media (max-width: 1120px) {
@@ -777,17 +783,44 @@ body {
     grid-template-columns: 1fr;
   }
   .sidebar {
-    position: static;
-    height: auto;
+    display: none;
   }
   .topbar {
     padding: 0 14px;
   }
   .page {
-    padding: 16px 14px 28px;
+    padding: 16px 14px 84px;
   }
   .field-grid,
   .port-grid {
     grid-template-columns: 1fr;
+  }
+  .mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--sidebar-bg);
+    border-top: 1px solid #1e293b;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    text-decoration: none;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .tab-item.active {
+    color: #6ee7b7;
+    font-weight: 600;
   }
 }
