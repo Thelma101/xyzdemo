@@ -7,6 +7,7 @@ export interface RoleProfile {
   shortLabel: string
   userName: string
   homeRoute: string
+  allowedRoutes: string[]
   summary: string
 }
 
@@ -17,7 +18,8 @@ export const ROLE_PROFILES: RoleProfile[] = [
     shortLabel: 'MD',
     userName: 'Managing Director',
     homeRoute: '/',
-    summary: 'Full executive view across all sites, priority settings, and audit alerts',
+    allowedRoutes: ['/', '/atc', '/weighbridge', '/vms', '/security'],
+    summary: 'Full executive access across all sites, priority settings, and audit alerts',
   },
   {
     role: 'CSO',
@@ -25,6 +27,7 @@ export const ROLE_PROFILES: RoleProfile[] = [
     shortLabel: 'CSO',
     userName: 'Chief Security Officer',
     homeRoute: '/security',
+    allowedRoutes: ['/', '/vms', '/security'],
     summary: 'Visitor logs, overstay alerts, guard attendance vs. vendor bills, and fence alerts',
   },
   {
@@ -33,7 +36,8 @@ export const ROLE_PROFILES: RoleProfile[] = [
     shortLabel: 'SUP',
     userName: 'Plant Floor Supervisor',
     homeRoute: '/security',
-    summary: 'Live plant line status (Running / Stop Work) synced to Gate & Truck Queue',
+    allowedRoutes: ['/security', '/atc'],
+    summary: 'Plant line status (Running / Stop Work) synced live to Gate & Truck Queue',
   },
   {
     role: 'GATE_OFFICER',
@@ -41,6 +45,7 @@ export const ROLE_PROFILES: RoleProfile[] = [
     shortLabel: 'GATE',
     userName: 'Main Gate Officer',
     homeRoute: '/vms',
+    allowedRoutes: ['/vms', '/atc'],
     summary: 'Visitor check-in, NIN/face verification, and Green/Amber/Red truck gate clearances',
   },
   {
@@ -49,6 +54,7 @@ export const ROLE_PROFILES: RoleProfile[] = [
     shortLabel: 'WB',
     userName: 'Weighbridge Operator',
     homeRoute: '/weighbridge',
+    allowedRoutes: ['/weighbridge'],
     summary: 'Read-only live scale weight, one-click lock with plate/cargo photo, and ticket ledger',
   },
 ]
