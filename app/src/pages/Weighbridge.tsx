@@ -1,14 +1,38 @@
-import { useState } from 'react'
-import { initialWeighReadings, type WeighReading } from '../data'
+import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { liveApi } from '../api/services'
+import { type WeighReading } from '../data'
 import { Camera, Lock, Scale, Wifi, WifiOff } from 'lucide-react'
 
-export default function Weighbridge() {
-  const [readings, setReadings] = useState<WeighReading[]>(initialWeighReadings)
+interface Props {
+  readings: WeighReading[]
+  onRefresh: () => Promise<void>
+}
+
+export default function Weighbridge({ readings: liveReadings, onRefresh }: Props) {
+  const { token, siteId } = useAuth()
+  const [readings, setReadings] = useState<WeighReading[]>(liveReadings)
   const [offlineEdge, setOfflineEdge] = useState(false)
-  const [liveKg, setLiveKg] = useState(31840)
+  const [liveKg, setLiveKg] = useState(liveReadings[0]?.pass1Kg || 31840)
   const [lockedMsg, setLockedMsg] = useState<string | null>(null)
 
-  function captureAutomatedWeight() {
+  useEffect(() => {
+    setReadings(liveReadings)
+    if (liveReadings[0]?.pass1Kg) setLiveKg(liveReadings[0].pass1Kg)
+  }, [liveReadings])
+
+  async function captureAutomatedWeight() {
+    if (token) {
+      try {
+        await liveApi.demoScaleLock(token, siteId)
+        setLockedMsg('Live scale lock recorded. Ticket list refreshed from the backend.')
+        await onRefresh()
+        return
+      } catch (err) {
+        setLockedMsg(err instanceof Error ? err.message : 'Could not lock weight on the live system.')
+        return
+      }
+    }
     const pass1 = 44250
     const pass2 = 14100
     const net = pass1 - pass2

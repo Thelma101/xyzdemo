@@ -9,25 +9,23 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
-import {
-  guardAudits,
-  initialAtcQueue,
-  initialWeighReadings,
-  type DepartmentSitrep,
-} from '../data'
+import type { AtcTruck, DepartmentSitrep, GuardVendorAudit, WeighReading } from '../data'
 
 interface Props {
   siteName: string
   sitreps: DepartmentSitrep[]
+  queue: AtcTruck[]
+  readings: WeighReading[]
+  guards: GuardVendorAudit[]
 }
 
-export default function Overview({ siteName, sitreps }: Props) {
+export default function Overview({ siteName, sitreps, queue, readings, guards }: Props) {
   const { roleProfile } = useAuth()
   const stopCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
-  const greenTrucks = initialAtcQueue.filter((t) => t.light === 'GREEN').length
-  const totalBilled = guardAudits.reduce((sum, g) => sum + g.contracted, 0)
-  const totalVerified = guardAudits.reduce((sum, g) => sum + g.verified, 0)
-  const varianceFlags = initialWeighReadings.filter((w) => Math.abs(w.variancePct) > 0.5).length
+  const greenTrucks = queue.filter((t) => t.light === 'GREEN').length
+  const totalBilled = guards.reduce((sum, g) => sum + g.contracted, 0)
+  const totalVerified = guards.reduce((sum, g) => sum + g.verified, 0)
+  const varianceFlags = readings.filter((w) => Math.abs(w.variancePct) > 0.5).length
 
   return (
     <main className="page">
@@ -53,7 +51,7 @@ export default function Overview({ siteName, sitreps }: Props) {
           <AlertTriangle size={16} />
           <span>
             <strong>{stopCount} plant line(s) currently paused (Stop Work).</strong> New truck
-            clearances for affected product lines are held at Okiiri staging automatically.
+            clearances for affected product lines are held automatically.
           </span>
         </div>
       )}
@@ -64,8 +62,8 @@ export default function Overview({ siteName, sitreps }: Props) {
             <span className="label">Active Truck Queue</span>
             <TrafficCone size={16} color="#059669" />
           </div>
-          <div className="value mono">{initialAtcQueue.length} trucks</div>
-          <div className="hint">{greenTrucks} cleared GREEN · Okiiri staging active</div>
+          <div className="value mono">{queue.length} trucks</div>
+          <div className="hint">{greenTrucks} cleared GREEN</div>
         </div>
 
         <div className="kpi">
@@ -83,7 +81,7 @@ export default function Overview({ siteName, sitreps }: Props) {
             <Scale size={16} color="#059669" />
           </div>
           <div className="value mono">
-            {initialWeighReadings.length - varianceFlags}/{initialWeighReadings.length} matched
+            {readings.length - varianceFlags}/{readings.length || 0} matched
           </div>
           <div className="hint">Auto-captured · Tamper-proof digital seal</div>
         </div>
@@ -94,9 +92,9 @@ export default function Overview({ siteName, sitreps }: Props) {
             <ShieldAlert size={16} color="#d97706" />
           </div>
           <div className="value mono">
-            {totalVerified}/{totalBilled}
+            {totalVerified}/{totalBilled || 0}
           </div>
-          <div className="hint">{totalBilled - totalVerified} unverified vs. vendor bill</div>
+          <div className="hint">{Math.max(totalBilled - totalVerified, 0)} unverified vs. vendor list</div>
         </div>
       </div>
 
@@ -107,7 +105,7 @@ export default function Overview({ siteName, sitreps }: Props) {
               <div className="panel-head" style={{ marginBottom: 0 }}>
                 <div>
                   <h3 className="panel-title">Live Truck Queue &amp; Gate Clearance</h3>
-                  <p className="panel-sub">Green = Enter Gate · Amber = Buffer · Red = Hold at Okiiri</p>
+                  <p className="panel-sub">Green = Enter Gate · Amber = Buffer · Red = Hold</p>
                 </div>
                 <Link className="link-inline" to="/atc">
                   Manage queue <ArrowUpRight size={14} />
@@ -126,7 +124,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {initialAtcQueue.slice(0, 5).map((truck) => (
+                  {queue.slice(0, 5).map((truck) => (
                     <tr key={truck.id}>
                       <td>
                         <strong className="mono">{truck.plate}</strong>
@@ -168,7 +166,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {initialWeighReadings.map((row) => {
+                  {readings.slice(0, 6).map((row) => {
                     const flagged = Math.abs(row.variancePct) > 0.5
                     return (
                       <tr key={row.ticketNo}>
@@ -208,9 +206,7 @@ export default function Overview({ siteName, sitreps }: Props) {
                     <strong>{d.name}</strong>
                     <span>{d.productLine}</span>
                   </div>
-                  <span
-                    className={`badge ${d.status === 'OPERATIONAL' ? 'delivered' : 'flagged'}`}
-                  >
+                  <span className={`badge ${d.status === 'OPERATIONAL' ? 'delivered' : 'flagged'}`}>
                     {d.status === 'OPERATIONAL' ? (
                       <>
                         <CheckCircle2 size={12} /> RUNNING
@@ -229,22 +225,22 @@ export default function Overview({ siteName, sitreps }: Props) {
           <section className="panel panel-pad">
             <div className="panel-head">
               <div>
-                <h3 className="panel-title">Guard Attendance vs. Vendor Bill</h3>
-                <p className="panel-sub">Verified shift check-ins compared to billed guards</p>
+                <h3 className="panel-title">Guard Attendance vs. Vendor List</h3>
+                <p className="panel-sub">Verified shift check-ins compared to assigned guards</p>
               </div>
               <Link className="link-inline" to="/security">
                 Audit <ArrowUpRight size={14} />
               </Link>
             </div>
             <div className="sitrep-list">
-              {guardAudits.map((g) => {
+              {guards.map((g) => {
                 const shortfall = g.contracted - g.verified
                 return (
                   <div key={g.vendor} className="sitrep-row">
                     <div>
                       <strong>{g.vendor}</strong>
                       <span>
-                        {g.verified} verified of {g.contracted} billed
+                        {g.verified} verified of {g.contracted} assigned
                       </span>
                     </div>
                     <span className={`badge ${shortfall > 0 ? 'warn' : 'delivered'}`}>

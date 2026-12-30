@@ -10,6 +10,10 @@ export type UserRole =
   | 'PRODUCTION_SUPERVISOR'
   | 'GATE_MARSHAL'
   | 'SUPPLIER'
+  | 'SUPPLY_CHAIN_MANAGER'
+  | 'GATE_SECURITY'
+  | 'YARD_MARSHAL'
+  | 'ADMIN'
 
 export interface AuthUser {
   id: string

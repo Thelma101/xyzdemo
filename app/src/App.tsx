@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -7,11 +6,13 @@ import {
   TrafficCone,
   Scale,
 } from 'lucide-react'
-import { ROLE_PROFILES, useAuth } from './auth/AuthContext'
-import { useSitrepSocket } from './hooks/useSitrepSocket'
-import { initialAtcQueue, initialSitreps, sites, type DepartmentSitrep } from './data'
-import type { UserRole } from './types'
+import { useAuth } from './auth/AuthContext'
+import { liveApi } from './api/services'
+import { facilityCode } from './api/mappers'
+import { useOpsData } from './hooks/useOpsData'
+import { sites } from './data'
 import SiteSwitcher from './components/SiteSwitcher'
+import Login from './pages/Login'
 import Overview from './pages/Overview'
 import VmsGate from './pages/VmsGate'
 import SecurityCommand from './pages/SecurityCommand'
@@ -26,36 +27,53 @@ const routeTitles: Record<string, string> = {
   '/weighbridge': 'Automated Weighbridge',
 }
 
+function reasonCode(reason?: string) {
+  if (!reason) return 'CONVEYOR_BREAKDOWN'
+  if (reason.toLowerCase().includes('storage')) return 'STORAGE_FULL'
+  if (reason.toLowerCase().includes('power')) return 'POWER_UTILITY'
+  if (reason.toLowerCase().includes('maintenance')) return 'SCHEDULED_MAINTENANCE'
+  return 'CONVEYOR_BREAKDOWN'
+}
+
 export default function App() {
-  const { roleProfile, setRole, siteId, setSiteId } = useAuth()
-  const { connected } = useSitrepSocket(siteId)
+  const { ready, token, roleProfile, user, siteId, setSiteId, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const [sitreps, setSitreps] = useState<DepartmentSitrep[]>(initialSitreps)
+  const ops = useOpsData(token, siteId)
+
+  if (!ready) {
+    return (
+      <div className="login-shell">
+        <p className="page-sub">Loading console…</p>
+      </div>
+    )
+  }
+
+  if (!token) return <Login />
 
   const currentSite = sites.find((s) => s.id === siteId) ?? sites[0]
-  const stopWorkCount = sitreps.filter((s) => s.status === 'STOP_WORK').length
+  const stopWorkCount = ops.sitreps.filter((s) => s.status === 'STOP_WORK').length
   const pageTitle = routeTitles[location.pathname] ?? 'Command Overview'
   const canSee = (path: string) => roleProfile.allowedRoutes.includes(path)
 
-  function handleRoleChange(nextRole: UserRole) {
-    setRole(nextRole)
-    const profile = ROLE_PROFILES.find((r) => r.role === nextRole)
-    if (profile) {
-      navigate(profile.homeRoute)
+  async function handleToggleSitrep(id: string, reason?: string) {
+    const line = ops.sitreps.find((d) => d.id === id)
+    if (!line || !token) return
+    const nextStatus = line.status === 'OPERATIONAL' ? 'STOP_WORK' : 'OPERATIONAL'
+    try {
+      await liveApi.updateSitrep(token, {
+        departmentName: line.name,
+        status: nextStatus,
+        reasonCode: nextStatus === 'STOP_WORK' ? reasonCode(reason) : undefined,
+        estimatedResumeAt:
+          nextStatus === 'STOP_WORK' ? new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString() : undefined,
+        updatedBy: user.name,
+        facilityCode: facilityCode(siteId),
+      })
+      await ops.refresh()
+    } catch {
+      await ops.refresh()
     }
-  }
-
-  function handleToggleSitrep(id: string, reason?: string) {
-    setSitreps((prev) =>
-      prev.map((d) =>
-        d.id === id
-          ? d.status === 'OPERATIONAL'
-            ? { ...d, status: 'STOP_WORK', reason: reason ?? 'Conveyor Breakdown' }
-            : { ...d, status: 'OPERATIONAL', reason: undefined }
-          : d
-      )
-    )
   }
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -90,7 +108,7 @@ export default function App() {
                   <NavLink to="/atc" className={navClass}>
                     <TrafficCone size={16} />
                     <span>Truck Queue &amp; Dispatch</span>
-                    <span className="nav-pill">{initialAtcQueue.length}</span>
+                    <span className="nav-pill">{ops.queue.length}</span>
                   </NavLink>
                 )}
                 {canSee('/weighbridge') && (
@@ -130,24 +148,19 @@ export default function App() {
             <div className="avatar">{roleProfile.shortLabel}</div>
             <div>
               <div className="sidebar-user-name">{roleProfile.userName}</div>
-              <div className="sidebar-user-role">
-                {roleProfile.allowedRoutes.length} of 5 modules visible
-              </div>
+              <div className="sidebar-user-role">{roleProfile.label}</div>
             </div>
           </div>
-          <select
-            className="site-select"
-            style={{ width: '100%', background: '#1e293b', color: '#f8fafc', borderColor: '#334155' }}
-            value={roleProfile.role}
-            onChange={(e) => handleRoleChange(e.target.value as UserRole)}
-            aria-label="Switch user role dashboard"
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => {
+              logout()
+              navigate('/')
+            }}
           >
-            {ROLE_PROFILES.map((r) => (
-              <option key={r.role} value={r.role}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+            Sign out
+          </button>
         </div>
       </aside>
 
@@ -162,9 +175,9 @@ export default function App() {
           </div>
 
           <div className="topbar-right">
-            <span className={`status-chip ${connected ? '' : 'standby'}`}>
+            <span className={`status-chip ${ops.live ? '' : 'standby'}`}>
               <span className="status-dot" />
-              {connected ? 'Live Connected' : 'Sample Data Mode'}
+              {ops.live ? 'Live Data' : 'Sample Data Mode'}
             </span>
 
             <SiteSwitcher siteId={siteId} onChange={setSiteId} />
@@ -172,14 +185,69 @@ export default function App() {
         </header>
 
         <Routes>
-          <Route path="/" element={<Overview siteName={currentSite.name} sitreps={sitreps} />} />
-          <Route path="/vms" element={<VmsGate />} />
+          <Route
+            path="/"
+            element={
+              canSee('/') ? (
+                <Overview
+                  siteName={currentSite.name}
+                  sitreps={ops.sitreps}
+                  queue={ops.queue}
+                  readings={ops.readings}
+                  guards={ops.guards}
+                />
+              ) : (
+                <NavigateHome to={roleProfile.homeRoute} />
+              )
+            }
+          />
+          <Route
+            path="/vms"
+            element={
+              canSee('/vms') ? (
+                <VmsGate visitors={ops.visitors} onRefresh={ops.refresh} />
+              ) : (
+                <NavigateHome to={roleProfile.homeRoute} />
+              )
+            }
+          />
           <Route
             path="/security"
-            element={<SecurityCommand sitreps={sitreps} onToggleSitrep={handleToggleSitrep} />}
+            element={
+              canSee('/security') ? (
+                <SecurityCommand
+                  sitreps={ops.sitreps}
+                  onToggleSitrep={handleToggleSitrep}
+                  guards={ops.guards}
+                  posts={ops.posts}
+                  fence={ops.fence}
+                  onRefresh={ops.refresh}
+                />
+              ) : (
+                <NavigateHome to={roleProfile.homeRoute} />
+              )
+            }
           />
-          <Route path="/atc" element={<YardAtc sitreps={sitreps} />} />
-          <Route path="/weighbridge" element={<Weighbridge />} />
+          <Route
+            path="/atc"
+            element={
+              canSee('/atc') ? (
+                <YardAtc sitreps={ops.sitreps} queue={ops.queue} />
+              ) : (
+                <NavigateHome to={roleProfile.homeRoute} />
+              )
+            }
+          />
+          <Route
+            path="/weighbridge"
+            element={
+              canSee('/weighbridge') ? (
+                <Weighbridge readings={ops.readings} onRefresh={ops.refresh} />
+              ) : (
+                <NavigateHome to={roleProfile.homeRoute} />
+              )
+            }
+          />
         </Routes>
 
         <nav className="mobile-tabbar" aria-label="Mobile Navigation">
@@ -216,5 +284,20 @@ export default function App() {
         </nav>
       </div>
     </div>
+  )
+}
+
+function NavigateHome({ to }: { to: string }) {
+  const navigate = useNavigate()
+  return (
+    <main className="page">
+      <div className="panel panel-pad">
+        <h2 className="page-title">You don’t have access to this area</h2>
+        <p className="page-sub">Your role does not include this module.</p>
+        <button type="button" className="btn btn-primary" onClick={() => navigate(to)}>
+          Go to your dashboard
+        </button>
+      </div>
+    </main>
   )
 }

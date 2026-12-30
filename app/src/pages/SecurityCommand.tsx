@@ -1,23 +1,50 @@
 import { useState } from 'react'
-import { dutyPosts, fenceSectors, guardAudits, type DepartmentSitrep } from '../data'
+import { useAuth } from '../auth/AuthContext'
+import { liveApi } from '../api/services'
+import {
+  type DepartmentSitrep,
+  type DutyPost,
+  type FenceSector,
+  type GuardVendorAudit,
+} from '../data'
 import { AlertTriangle, Camera, ShieldCheck, Users } from 'lucide-react'
 
 interface Props {
   sitreps: DepartmentSitrep[]
   onToggleSitrep: (id: string, reason?: string) => void
+  guards: GuardVendorAudit[]
+  posts: DutyPost[]
+  fence: FenceSector[]
+  onRefresh: () => Promise<void>
 }
 
-export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
+export default function SecurityCommand({
+  sitreps,
+  onToggleSitrep,
+  guards,
+  posts,
+  fence,
+  onRefresh,
+}: Props) {
+  const { token } = useAuth()
   const [breachedIds, setBreachedIds] = useState<string[]>([])
   const [reason, setReason] = useState('Conveyor Breakdown')
 
-  function toggleSector(id: string) {
+  async function toggleSector(id: string) {
     setBreachedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [id, ...prev]
     )
+    if (token && id.startsWith('LAGOS-')) {
+      try {
+        await liveApi.demoBreach(token, id)
+        await onRefresh()
+      } catch {
+        // Keep the local preview if the live demo action is unavailable.
+      }
+    }
   }
 
-  const activeAlerts = fenceSectors.filter((s) => breachedIds.includes(s.id))
+  const shownAlerts = fence.filter((s) => breachedIds.includes(s.id))
 
   return (
     <main className="page">
@@ -94,7 +121,7 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
           </div>
 
           <div className="port-grid" style={{ marginBottom: 12 }}>
-            {fenceSectors.map((s) => {
+            {fence.map((s) => {
               const isBreach = breachedIds.includes(s.id)
               return (
                 <button
@@ -112,9 +139,9 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
             })}
           </div>
 
-          {activeAlerts.length > 0 && (
+          {shownAlerts.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {activeAlerts.map((sector) => (
+              {shownAlerts.map((sector) => (
                 <div key={sector.id} className="alert-box">
                   <AlertTriangle size={16} />
                   <span>
@@ -150,7 +177,7 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {guardAudits.map((g) => (
+                {guards.map((g) => (
                   <tr key={g.vendor}>
                     <td>
                       <strong>{g.vendor}</strong>
@@ -181,7 +208,7 @@ export default function SecurityCommand({ sitreps, onToggleSitrep }: Props) {
             </div>
           </div>
           <div className="sitrep-list">
-            {dutyPosts.map((p) => (
+            {posts.map((p) => (
               <div key={p.id} className="sitrep-row">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Camera size={15} color={p.status === 'ACTIVE' ? '#059669' : '#dc2626'} />

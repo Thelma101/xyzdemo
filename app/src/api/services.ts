@@ -1,83 +1,98 @@
 import { apiRequest } from './client'
-import type {
-  AtcQueueItem,
-  FenceTripEvent,
-  GuardReconciliationRow,
-  MdAlgorithmConfig,
-  SiteId,
-  SitrepState,
-  VmsPass,
-  VmsRegistrationPayload,
-  WeighbridgeTicket,
-} from '../types'
+import { facilityCode } from './mappers'
+import type { SiteId } from '../types'
 
-export const vmsApi = {
-  preRegister: (payload: VmsRegistrationPayload, token?: string | null) =>
-    apiRequest<VmsPass>('/vms/registrations', {
-      method: 'POST',
-      siteId: payload.siteId,
-      token,
-      body: payload,
-    }),
-
-  listActive: (siteId: SiteId, token?: string | null) =>
-    apiRequest<VmsPass[]>('/vms/passes?active=true', { siteId, token }),
+export interface LoginResponse {
+  token: string
+  user: {
+    id: string
+    email: string
+    fullName: string
+    role: string
+  }
 }
 
-export const securityApi = {
-  getGuardReconciliation: (siteId: SiteId, token?: string | null) =>
-    apiRequest<GuardReconciliationRow[]>('/security/guards/reconciliation', { siteId, token }),
+export const authApi = {
+  login: (email: string, password: string) =>
+    apiRequest<LoginResponse>('/auth/login', {
+      method: 'POST',
+      body: { email, password },
+    }),
 
-  listSitreps: (siteId: SiteId, token?: string | null) =>
-    apiRequest<SitrepState[]>('/sitrep/departments', { siteId, token }),
+  me: (token: string) =>
+    apiRequest<LoginResponse['user']>('/auth/me', { token }),
+
+  status: () =>
+    apiRequest<{ demoOpen: boolean; demoTools: boolean; hints: boolean }>('/auth/status'),
+}
+
+export const liveApi = {
+  sitrep: (token: string) => apiRequest<unknown>('/sitrep', { token }),
 
   updateSitrep: (
-    siteId: SiteId,
-    departmentId: string,
-    payload: Pick<SitrepState, 'status' | 'reasonCode' | 'estimatedResolutionIso'>,
-    token?: string | null
+    token: string,
+    payload: {
+      departmentName: string
+      status: 'OPERATIONAL' | 'STOP_WORK'
+      reasonCode?: string
+      estimatedResumeAt?: string
+      updatedBy: string
+      facilityCode?: string
+    }
   ) =>
-    apiRequest<SitrepState>(`/sitrep/departments/${departmentId}`, {
+    apiRequest<unknown>('/sitrep', {
       method: 'PUT',
-      siteId,
       token,
       body: payload,
     }),
 
-  listFenceAlerts: (siteId: SiteId, token?: string | null) =>
-    apiRequest<FenceTripEvent[]>('/perimeter/fence-tripping/alerts', { siteId, token }),
-}
+  queue: (token: string, siteId: SiteId) =>
+    apiRequest<unknown>(`/atc/queue?facility=${facilityCode(siteId)}`, { token }),
 
-export const atcApi = {
-  getQueue: (siteId: SiteId, token?: string | null) =>
-    apiRequest<AtcQueueItem[]>('/atc/queue', { siteId, token }),
+  weighbridge: (token: string) => apiRequest<unknown>('/weighbridge/records', { token }),
 
-  getRules: (siteId: SiteId, token?: string | null) =>
-    apiRequest<MdAlgorithmConfig>('/atc/rules', { siteId, token }),
+  bookings: (token: string) => apiRequest<unknown>('/vms/bookings', { token }),
 
-  saveRules: (config: MdAlgorithmConfig, token?: string | null) =>
-    apiRequest<MdAlgorithmConfig>('/atc/rules', {
-      method: 'PUT',
-      siteId: config.siteId,
-      token,
-      body: config,
-    }),
+  overstays: (token: string) => apiRequest<unknown>('/vms/overstays', { token }),
 
-  divertConsignment: (
-    siteId: SiteId,
-    consignmentId: string,
-    splits: { targetSiteId: SiteId; trailerCount: number }[],
-    token?: string | null
+  createBooking: (
+    token: string,
+    payload: {
+      fullName: string
+      phone: string
+      nin: string
+      hostStaffId: string
+      hostName: string
+      facilityCode: string
+      purpose: string
+      slotTime: string
+      company?: string
+    }
   ) =>
-    apiRequest<{ ok: boolean }>(`/atc/consignments/${consignmentId}/divert`, {
+    apiRequest<unknown>('/vms/bookings', {
       method: 'POST',
-      siteId,
       token,
-      body: { splits },
+      body: payload,
     }),
-}
 
-export const weighbridgeApi = {
-  listTickets: (siteId: SiteId, token?: string | null) =>
-    apiRequest<WeighbridgeTicket[]>('/weighbridge/readings', { siteId, token }),
+  guards: (token: string) => apiRequest<unknown>('/security/guards', { token }),
+
+  posts: (token: string) => apiRequest<unknown>('/security/posts', { token }),
+
+  fenceEvents: (token: string) =>
+    apiRequest<unknown>('/perimeter/events?status=ACTIVE', { token }),
+
+  demoScaleLock: (token: string, siteId: SiteId) =>
+    apiRequest<unknown>('/weighbridge/demo/scale-lock', {
+      method: 'POST',
+      token,
+      body: { facilityCode: facilityCode(siteId) },
+    }),
+
+  demoBreach: (token: string, sectorCode: string) =>
+    apiRequest<unknown>('/perimeter/demo/breach', {
+      method: 'POST',
+      token,
+      body: { sectorCode },
+    }),
 }

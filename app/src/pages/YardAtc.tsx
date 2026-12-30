@@ -1,13 +1,19 @@
-import { useState } from 'react'
-import { initialAtcQueue, type AtcTruck, type DepartmentSitrep } from '../data'
+import { useEffect, useState } from 'react'
+import { type AtcTruck, type DepartmentSitrep } from '../data'
 import { AlertTriangle, RefreshCw, SlidersHorizontal, Split } from 'lucide-react'
 
 interface Props {
   sitreps: DepartmentSitrep[]
+  queue: AtcTruck[]
 }
 
-export default function YardAtc({ sitreps }: Props) {
-  const [queue, setQueue] = useState<AtcTruck[]>(initialAtcQueue)
+export default function YardAtc({ sitreps, queue: liveQueue }: Props) {
+  const [queue, setQueue] = useState<AtcTruck[]>(liveQueue)
+
+  useEffect(() => {
+    setQueue(liveQueue)
+    setReordered(false)
+  }, [liveQueue])
   const [spotWeight, setSpotWeight] = useState(80)
   const [contractWeight, setContractWeight] = useState(60)
   const [depotWeight, setDepotWeight] = useState(20)
@@ -41,7 +47,7 @@ export default function YardAtc({ sitreps }: Props) {
   }
 
   function resetQueue() {
-    setQueue(initialAtcQueue)
+    setQueue(liveQueue)
     setReordered(false)
   }
 

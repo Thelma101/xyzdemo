@@ -1,18 +1,57 @@
-import { useState } from 'react'
-import { initialVisitors, type VisitorRecord } from '../data'
+import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { facilityCode } from '../api/mappers'
+import { liveApi } from '../api/services'
+import { type VisitorRecord } from '../data'
 import { Bell, CheckCircle2, Fingerprint, QrCode, UserPlus } from 'lucide-react'
 
-export default function VmsGate() {
-  const [visitors, setVisitors] = useState<VisitorRecord[]>(initialVisitors)
+interface Props {
+  visitors: VisitorRecord[]
+  onRefresh: () => Promise<void>
+}
+
+export default function VmsGate({ visitors: liveVisitors, onRefresh }: Props) {
+  const { token, siteId, user } = useAuth()
+  const [visitors, setVisitors] = useState<VisitorRecord[]>(liveVisitors)
   const [name, setName] = useState('')
   const [company, setCompany] = useState('')
   const [nin, setNin] = useState('')
+  const [phone, setPhone] = useState('')
   const [zone, setZone] = useState('Loading Bay B')
   const [kioskResult, setKioskResult] = useState<string | null>(null)
 
-  function handleRegister(e: React.FormEvent) {
+  useEffect(() => {
+    setVisitors(liveVisitors)
+  }, [liveVisitors])
+
+  async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     if (!name.trim() || !company.trim()) return
+    if (token) {
+      try {
+        await liveApi.createBooking(token, {
+          fullName: name.trim(),
+          phone: phone.trim() || '08000000000',
+          nin: nin.trim() || '10000000000',
+          hostStaffId: user.id,
+          hostName: user.name,
+          facilityCode: facilityCode(siteId),
+          purpose: `${company.trim()} · ${zone}`,
+          slotTime: new Date().toISOString(),
+          company: company.trim(),
+        })
+        setName('')
+        setCompany('')
+        setNin('')
+        setPhone('')
+        setKioskResult('Visit booked on the live system. Waiting for host approval.')
+        await onRefresh()
+        return
+      } catch (err) {
+        setKioskResult(err instanceof Error ? err.message : 'Could not book visit on the live system.')
+        return
+      }
+    }
     const ref = `VMS-${Math.floor(8850 + Math.random() * 140)}`
     const next: VisitorRecord = {
       id: `V-${Date.now()}`,
@@ -106,6 +145,12 @@ export default function VmsGate() {
               />
             </div>
             <div className="field-grid">
+              <input
+                className="input"
+                placeholder="Phone number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
               <input
                 className="input"
                 placeholder="11-digit National ID (NIN)"
